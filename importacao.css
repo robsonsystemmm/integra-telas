@@ -1,0 +1,77 @@
+/* INTEGRA - Importação de projetos (telas projeto-importar e projeto-importacao-revisao).
+   Usa só os tokens de tokens.css; tudo fica sob .imp para não afetar as outras telas. */
+.imp{--imp-gap:16px}
+.imp *{box-sizing:border-box}
+.imp-demo{margin:0 0 16px;padding:10px 14px;border:1px dashed var(--color-border-field);border-radius:var(--radius-control);background:var(--color-warning-soft);color:var(--color-warning-text);font-size:14px}
+.imp .sub{margin:0 0 16px;color:var(--color-text-muted);font-size:14px}
+.imp h2{font-size:18px;line-height:26px;margin:0 0 12px;color:var(--color-text)}
+.imp h3{font-size:15px;margin:16px 0 8px;color:var(--color-text)}
+.imp .box{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:16px;margin-bottom:16px}
+.imp .box .sub{margin-bottom:12px}
+.imp a{color:var(--color-primary)}
+.imp :focus-visible{outline:none;box-shadow:var(--focus-ring)}
+/* tabelas */
+.imp .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.imp table{width:100%;border-collapse:collapse;font-size:14px}
+.imp th,.imp td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--color-border);vertical-align:top;color:var(--color-text-body)}
+.imp th{color:var(--color-text-muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.imp td.num,.imp th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.imp tr.flag td{background:var(--color-warning-soft)}
+.imp .tag{font-size:12px;color:var(--color-text-muted)}
+/* upload */
+.imp .steps{display:flex;gap:8px 16px;list-style:none;padding:0;margin:0 0 16px;flex-wrap:wrap}
+.imp .steps li{display:flex;align-items:center;gap:8px;color:var(--color-text-muted);font-weight:600}
+.imp .steps li span{width:28px;height:28px;border-radius:50%;border:2px solid var(--color-neutral);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.imp .steps li[aria-current=step]{color:var(--color-primary)}
+.imp .steps li[aria-current=step] span{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.imp .grid{display:grid;gap:16px}
+@media(min-width:1024px){.imp .grid{grid-template-columns:1fr 1fr}}
+.imp .drop{display:block;border:2px dashed var(--color-neutral);border-radius:var(--radius-card);padding:20px;text-align:center;background:var(--color-surface);cursor:pointer;min-height:150px}
+.imp .drop:hover,.imp .drop.over{border-color:var(--color-primary);background:var(--color-primary-soft)}
+.imp .drop:focus-within{box-shadow:var(--focus-ring)}
+.imp .drop.has{border-style:solid;border-color:var(--color-secondary);text-align:left}
+.imp .drop .t{font-weight:700;display:block;margin-bottom:4px;color:var(--color-text)}
+.imp .drop .h{color:var(--color-text-muted);font-size:14px}
+.imp .file{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.imp .meta{color:var(--color-text-muted);font-size:13px;word-break:break-all}
+.imp input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.imp .msg{padding:12px 14px;border-radius:var(--radius-control);margin-top:12px;font-size:14px}
+.imp .msg.danger{background:var(--color-error-soft);color:#7F1212}
+.imp .bar{height:10px;border-radius:99px;background:var(--color-border);overflow:hidden;margin:12px 0}
+.imp .bar i{display:block;height:100%;width:0;background:var(--color-secondary);transition:width .3s}
+.imp ul.rules{margin:0;padding-left:20px;color:var(--color-text-muted)}
+.imp ul.rules li{margin:4px 0}
+.imp .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.imp .actions .btn{width:auto}
+/* revisão */
+.imp .kpis{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin:0 0 16px}
+@media(min-width:1024px){.imp .kpis{grid-template-columns:repeat(4,1fr)}}
+.imp .kpi{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:12px}
+.imp .kpi small{display:block;color:var(--color-text-muted)}
+.imp .kpi b{font-size:20px;color:var(--color-text)}
+.imp [role=tablist]{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--color-border);margin-bottom:16px}
+.imp [role=tab]{font:600 14px var(--font);min-height:44px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--color-text-muted);cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0}
+.imp [role=tab]:hover{background:var(--color-surface);color:var(--color-text)}
+.imp [role=tab][aria-selected=true]{color:var(--color-primary);border-bottom-color:var(--color-primary);background:var(--color-surface)}
+.imp dl.kv{display:grid;gap:8px 16px;grid-template-columns:1fr;margin:0}
+@media(min-width:640px){.imp dl.kv{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.imp dl.kv{grid-template-columns:repeat(3,1fr)}}
+.imp dl.kv div{min-width:0}
+.imp dl.kv dt{color:var(--color-text-muted);font-size:13px}
+.imp dl.kv dd{margin:0;overflow-wrap:anywhere;color:var(--color-text-body)}
+.imp .chips{display:flex;flex-wrap:wrap;gap:6px}
+.imp .chip{padding:4px 10px;border-radius:var(--radius-pill);font-size:14px;border:1px solid var(--color-border);color:var(--color-text-body)}
+.imp .chip.on{background:var(--color-secondary-soft);color:var(--color-secondary);border-color:var(--color-secondary);font-weight:600}
+.imp .chip.off{color:var(--color-text-muted);text-decoration:line-through}
+.imp .lista{list-style:none;padding:0;margin:0}
+.imp .lista li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--color-border);align-items:flex-start}
+.imp .lista li .pill{flex:none}
+.imp .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.imp .filters .btn[aria-pressed=true]{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+.imp details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--color-primary);font-weight:600}
+.imp .foot{position:sticky;bottom:0;margin:0 calc(var(--page-gutter) * -1);background:var(--color-surface);border-top:1px solid var(--color-border);padding:12px var(--page-gutter);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;z-index:5}
+.imp .foot label{display:flex;gap:10px;align-items:center;min-height:44px}
+.imp .foot input{width:24px;height:24px}
+.imp .foot .btn{width:auto}
+.imp .lista li>div{min-width:0;overflow-wrap:anywhere}
+.imp .tag{overflow-wrap:anywhere}
