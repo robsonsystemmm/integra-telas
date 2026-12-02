@@ -75,3 +75,14 @@
 .imp .foot .btn{width:auto}
 .imp .lista li>div{min-width:0;overflow-wrap:anywhere}
 .imp .tag{overflow-wrap:anywhere}
+/* correção dos alertas */
+.imp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.imp .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.imp .acts .btn{width:auto}
+.imp .fix{margin-top:12px;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-bg)}
+.imp .fix label{display:block;font-weight:600;font-size:14px;color:var(--color-text);margin-bottom:6px}
+.imp .fix input[type=text],.imp .fix select,.imp .fix textarea{width:100%;min-height:44px;font:15px var(--font);color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border-field);border-radius:var(--radius-control);padding:8px 12px}
+.imp .fix textarea{min-height:96px;resize:vertical}
+.imp .fix [aria-invalid=true]{border-color:var(--color-error)}
+.imp .fix .tag{margin:6px 0 0}
+.imp .fix table input[type=text]{min-width:190px}
