@@ -160,6 +160,8 @@ Os dois PDFs de exemplo viram **arquivos de teste fixos**. O resultado esperado 
 Depois da importação, cada item desses quatro grupos pode ser distribuído: o operador retira uma quantidade do item e a direciona para **uma cidade, um núcleo e uma turma**. A quantidade distribuída sai do saldo do item.
 
 **Regras**
+- A distribuição é sempre feita **dentro de um projeto**: a tela começa pela escolha do projeto, e itens, núcleos, cidades e turmas mostrados são só os dele. Cada projeto tem seus próprios saldos e histórico, e trocar de projeto nunca mistura as saídas. O endereço guarda o projeto escolhido (`?projeto=`), o que permite abrir direto no projeto certo a partir da lista de projetos.
+- A lista de projetos oferecida segue a permissão da pessoa ("Meus projetos" mostra só aqueles em que ela está na equipe; "Todos os projetos" mostra todos). Com muitos projetos, o seletor passa a ter busca por número, nome e proponente.
 - Saldo do item = quantidade total do item − soma das quantidades distribuídas. O saldo nunca fica negativo: o sistema recusa uma quantidade maior que o saldo.
 - O valor em reais do item não muda; só a quantidade disponível.
 - Escolha em cascata: cidade, depois núcleo daquela cidade, depois turma daquele núcleo. Também existe "todas as turmas do núcleo (dividir igualmente)", que cria uma saída por turma e passa a sobra para as primeiras turmas.
@@ -168,7 +170,7 @@ Depois da importação, cada item desses quatro grupos pode ser distribuído: o 
 - Item com saldo zero fica com o botão "Distribuir" desativado.
 
 **Modelo de dados (novo)**
-- `distribuicoes`: id, projeto_id, item_id (orcamento_itens), turma_id (turmas; núcleo e cidade vêm da turma), quantidade (inteiro maior que zero), data, observacao, criado_por, criado_em. Auditoria em toda alteração.
+- `distribuicoes`: id, projeto_id (o projeto escolhido; redundante com o item, mas facilita a permissão por linha), item_id (orcamento_itens), turma_id (turmas; núcleo e cidade vêm da turma), quantidade (inteiro maior que zero), data, observacao, criado_por, criado_em. Auditoria em toda alteração.
 - A turma passa a existir uma a uma (28 no exemplo: 7 núcleos × 4 turmas), e não só como "4 turmas" numa linha; o importador cria as linhas individuais de `turmas` a partir do cadastro 3.12.
 - Regra no banco: soma de `distribuicoes.quantidade` por item ≤ quantidade total do item (verificada na gravação, dentro da transação).
 - `orcamento_itens.distribuivel` (boolean), verdadeiro para os grupos Materiais, Uniformes, Serviços e Divulgação.
