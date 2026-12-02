@@ -154,3 +154,27 @@ Os dois PDFs de exemplo viram **arquivos de teste fixos**. O resultado esperado 
 - Definir a regra de reimportação (seção 8).
 - Limites de tempo e tamanho do processamento no plano escolhido da Vercel; se não couber, o processamento passa para uma tarefa em segundo plano com o estado visível na tela.
 - Importar dado financeiro real só depois do 2FA (ver `STACK.md`).
+
+## 12. Distribuição de itens (materiais, uniformes, serviços e divulgação)
+
+Depois da importação, cada item desses quatro grupos pode ser distribuído: o operador retira uma quantidade do item e a direciona para **uma cidade, um núcleo e uma turma**. A quantidade distribuída sai do saldo do item.
+
+**Regras**
+- Saldo do item = quantidade total do item − soma das quantidades distribuídas. O saldo nunca fica negativo: o sistema recusa uma quantidade maior que o saldo.
+- O valor em reais do item não muda; só a quantidade disponível.
+- Escolha em cascata: cidade, depois núcleo daquela cidade, depois turma daquele núcleo. Também existe "todas as turmas do núcleo (dividir igualmente)", que cria uma saída por turma e passa a sobra para as primeiras turmas.
+- Remover uma saída devolve a quantidade ao saldo.
+- A quantidade distribuível é a "quantidade total" do item: unidades nos materiais, uniformes e divulgação; meses ou diárias nos serviços (ex.: 7 diárias de sonorização, uma por núcleo).
+- Item com saldo zero fica com o botão "Distribuir" desativado.
+
+**Modelo de dados (novo)**
+- `distribuicoes`: id, projeto_id, item_id (orcamento_itens), turma_id (turmas; núcleo e cidade vêm da turma), quantidade (inteiro maior que zero), data, observacao, criado_por, criado_em. Auditoria em toda alteração.
+- A turma passa a existir uma a uma (28 no exemplo: 7 núcleos × 4 turmas), e não só como "4 turmas" numa linha; o importador cria as linhas individuais de `turmas` a partir do cadastro 3.12.
+- Regra no banco: soma de `distribuicoes.quantidade` por item ≤ quantidade total do item (verificada na gravação, dentro da transação).
+- `orcamento_itens.distribuivel` (boolean), verdadeiro para os grupos Materiais, Uniformes, Serviços e Divulgação.
+
+**Permissões (proposta, a confirmar)**: usa a linha Projetos > Estruturação da matriz: Visualizar vê as distribuições, Editar registra e remove saídas. O alcance "Meus projetos" ou "Todos os projetos" vale como nas demais linhas.
+
+**Telas**: `telas/projeto-distribuicao.html` (itens com saldo, por destino, histórico).
+
+**Pendências**: confirmar se serviços como assessoria contábil (14 meses) entram mesmo na distribuição por turma; se precisa de confirmação de recebimento pela turma; e se a distribuição aparece na prestação de contas.

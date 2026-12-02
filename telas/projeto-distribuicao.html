@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distribuição de itens - INTEGRA</title>
+<link rel="stylesheet" href="../tokens.css?v=20261114e">
+<link rel="stylesheet" href="../components.css?v=20261114e">
+<link rel="stylesheet" href="../admin.css?v=20261114e">
+<link rel="stylesheet" href="../importacao.css?v=20261202d">
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="i-logo" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="2.5"/><circle cx="5.5" cy="16.5" r="2.5"/><circle cx="18.5" cy="16.5" r="2.5"/><path d="M10.4 9.5 7 14.3M13.6 9.5 17 14.3M8 16.5h8"/></g></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></g></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-checkc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></g></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="#BA1A1A" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-xcircle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></g></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.500 7 10 7a9.700 9.700 0 0 0 4.200-.9"/><path d="M9.900 9.900a3 3 0 0 0 4.200 4.200"/></g></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></g></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17h.01"/></g></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></g></symbol>
+<symbol id="i-hourglass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3.500a5 5 0 0 0 2 4L12 12l-3 1.500a5 5 0 0 0-2 4V21M17 3v3.500a5 5 0 0 1-2 4L12 12l3 1.500a5 5 0 0 1 2 4V21"/></g></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 4v5h-5"/></g></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4 5"/></g></symbol>
+<symbol id="i-pending" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></g></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></g></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></g></symbol>
+<symbol id="i-scroll" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/></g></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></g></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></g></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></g></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></g></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></g></symbol>
+</svg>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="app">
+  <aside class="side" id="side" aria-label="Menu principal">
+    <div class="side-brand"><div class="logo"><svg width="24" height="24" aria-hidden="true" focusable="false" ><use href="#i-logo"/></svg></div>
+      <div class="nm">INTEGRA<small>Projetos, Pessoas e Recursos</small></div>
+      <button type="button" class="icon-btn side-close" data-close-menu aria-label="Fechar menu"><svg width="22" height="22" aria-hidden="true" focusable="false" ><use href="#i-close"/></svg></button></div>
+    <nav class="nav" aria-label="Módulos"><details class="nav-group"><summary><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></g></svg><span>Administrar sistema</span><span class="count" aria-label="3 cadastros pendentes">3</span></summary><div class="sub"><a href="admin-cadastros-pendentes.html"><span>Cadastros pendentes</span><span class="count" aria-label="3 pendentes">3</span></a><a href="admin-usuarios.html"><span>Usuários</span></a><a href="admin-perfis-permissoes.html"><span>Perfis e permissões</span></a><a href="admin-configuracoes-acesso.html"><span>Configurações de acesso</span></a><a href="admin-auditoria.html"><span>Registro de auditoria</span></a><a href="minha-conta.html"><span>Minha conta</span></a></div></details><details class="nav-group" open><summary><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g></svg><span>Projetos</span></summary><div class="sub"><a href="projetos-painel.html"><span>Dashboard de projetos</span></a><a href="projetos-lista.html"><span>Lista de projetos</span></a><a href="projeto-importar.html"><span>Importar projeto</span></a><a href="projeto-distribuicao.html" aria-current="page"><span>Distribuição de itens</span></a><a href="projeto-cadastro.html" ><span>Cadastrar projeto</span></a><a href="projetos-relatorios.html"><span>Relatórios</span></a></div></details><details class="nav-group"><summary><svg width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-wallet"/></svg><span>Financeiro</span></summary><div class="sub"><a href="financeiro.html?v=geral" data-fin="geral"><span>Dashboard</span></a><a href="financeiro.html?v=lista" data-fin="lista"><span>Projetos</span></a><a href="financeiro.html?v=backup" data-fin="backup"><span>Backup e restauração</span></a></div></details></nav>
+    <div class="side-foot">Ambiente seguro e auditado · LGPD</div>
+  </aside>
+  <div class="scrim" hidden></div>
+  <div class="main-col">
+    <header class="top">
+      <button type="button" class="icon-btn menu-btn" aria-controls="side" aria-expanded="false" aria-label="Abrir menu"><svg width="24" height="24" aria-hidden="true" focusable="false" ><use href="#i-menu"/></svg></button>
+      <span class="brand-sm">INTEGRA</span>
+      <div class="who"><div class="meta"><b>Maria Souza</b><span>Administrador do Sistema</span></div><span class="avatar" aria-hidden="true">MS</span>
+        <a class="icon-btn" href="../index.html" aria-label="Sair"><svg width="22" height="22" aria-hidden="true" focusable="false" ><use href="#i-logout"/></svg></a></div>
+    </header>
+    <main id="main" tabindex="-1">
+<div class="imp">
+<div class="imp-demo" role="note"><b>Tela de referência.</b> Dados da proposta 028029/2026. As distribuições ficam só neste navegador; nada é gravado no sistema.</div>
+<div class="page-head"><div><h1>Distribuição de itens</h1><p>Retire uma quantidade de um item e direcione para uma cidade, um núcleo e uma turma. O saldo do item diminui na hora.</p></div></div>
+<div class="kpis" id="kp"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div role="tablist" aria-label="Seções" id="tabs"></div>
+<section id="p-itens" role="tabpanel"></section>
+<section id="p-dest" role="tabpanel" hidden></section>
+<section id="p-hist" role="tabpanel" hidden></section>
+<dialog id="dlg" aria-labelledby="dt">
+  <form method="dialog" id="df" novalidate>
+    <div class="dh"><h2 id="dt">Distribuir item</h2><button type="button" class="btn auto sm" id="dx" aria-label="Fechar">Fechar</button></div>
+    <p id="dsum" class="sub"></p>
+    <div class="dg">
+      <div><label for="dc">Cidade</label><select id="dc" class="ed"></select></div>
+      <div><label for="dn">Núcleo</label><select id="dn" class="ed" disabled></select></div>
+      <div><label for="dtu">Turma</label><select id="dtu" class="ed" disabled></select></div>
+      <div><label for="dq">Quantidade</label><input id="dq" class="ed num" type="text" inputmode="numeric" autocomplete="off"><span class="tag" id="dqh"></span></div>
+      <div><label for="dd">Data</label><input id="dd" class="ed" type="date"></div>
+      <div class="wide"><label for="do">Observação (opcional)</label><input id="do" class="ed" type="text" autocomplete="off" maxlength="200"></div>
+    </div>
+    <div id="derr" class="msg danger" role="alert" hidden></div>
+    <div id="dok" class="msg okm" role="status" hidden></div>
+    <div class="acts"><button type="submit" class="btn primary auto" id="dgo">Registrar saída</button><button type="button" class="btn auto" id="dc2">Fechar</button></div>
+    <h3>Já distribuído deste item</h3>
+    <div id="dlist"></div>
+  </form>
+</dialog>
+</div>
+</main>
+  </div>
+</div>
+<script>const DATA={"itens": [{"n": 1, "item": "Articulador Social", "tipo": "Recursos Humanos", "unid": "", "periodo": "12 meses", "total_un": 84, "tot": 15204000}, {"n": 2, "item": "Articulador Social — Encargos", "tipo": "Tributo", "unid": "", "periodo": "12 meses", "total_un": 84, "tot": 9441684}, {"n": 3, "item": "Assistente administrativo", "tipo": "Recursos Humanos", "unid": "", "periodo": "14 meses", "total_un": 28, "tot": 8680000}, {"n": 4, "item": "Assistente administrativo — Encargos", "tipo": "Tributo", "unid": "", "periodo": "14 meses", "total_un": 28, "tot": 5390280}, {"n": 5, "item": "Coordenador Geral", "tipo": "Recursos Humanos", "unid": "", "periodo": "14 meses", "total_un": 14, "tot": 8540000}, {"n": 6, "item": "Coordenador Geral — Encargos", "tipo": "Tributo", "unid": "", "periodo": "14 meses", "total_un": 14, "tot": 5303340}, {"n": 7, "item": "Coordenador Pedagógico", "tipo": "Recursos Humanos", "unid": "", "periodo": "14 meses", "total_un": 14, "tot": 5600000}, {"n": 8, "item": "Coordenador Pedagógico — Encargos", "tipo": "Tributo", "unid": "", "periodo": "14 meses", "total_un": 14, "tot": 3477600}, {"n": 9, "item": "Coordenador Setorial", "tipo": "Recursos Humanos", "unid": "", "periodo": "12 meses", "total_un": 12, "tot": 4560000}, {"n": 10, "item": "Coordenador Setorial — Encargos", "tipo": "Tributo", "unid": "", "periodo": "12 meses", "total_un": 12, "tot": 2831760}, {"n": 11, "item": "Monitor", "tipo": "Recursos Humanos", "unid": "", "periodo": "12 meses", "total_un": 84, "tot": 15120000}, {"n": 12, "item": "Monitor — Encargos", "tipo": "Tributo", "unid": "", "periodo": "12 meses", "total_un": 84, "tot": 9389520}, {"n": 13, "item": "Professor", "tipo": "Recursos Humanos", "unid": "", "periodo": "12 meses", "total_un": 84, "tot": 19320000}, {"n": 14, "item": "Professor — Encargos", "tipo": "Tributo", "unid": "", "periodo": "12 meses", "total_un": 84, "tot": 11997720}, {"n": 15, "item": "Ticket Transporte", "tipo": "Recursos Humanos", "unid": "meses", "periodo": "—", "total_un": 1848, "tot": 783552}, {"n": 16, "item": "Ticket Transporte", "tipo": "Recursos Humanos", "unid": "meses", "periodo": "—", "total_un": 1848, "tot": 833448}, {"n": 17, "item": "Ticket Transporte", "tipo": "Recursos Humanos", "unid": "meses", "periodo": "—", "total_un": 1848, "tot": 681912}, {"n": 18, "item": "Ticket Transporte", "tipo": "Recursos Humanos", "unid": "meses", "periodo": "—", "total_un": 616, "tot": 9240}, {"n": 19, "item": "APITO", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 56, "tot": 39368}, {"n": 20, "item": "BAMBOLÊ/ARCO", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 250, "tot": 209250}, {"n": 21, "item": "BANDEIRINHA DE ESCANTEIO (KIT)", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 10, "tot": 455890}, {"n": 22, "item": "BARREIRA DE SALTO", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 105, "tot": 410340}, {"n": 23, "item": "BASTÃO DE MOBILIDADE", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 70, "tot": 242760}, {"n": 24, "item": "BICO DE BOMBA DE AR", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 30, "tot": 11100}, {"n": 25, "item": "BOLA DE FUTEBOL DE CAMPO", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 76, "tot": 1124800}, {"n": 26, "item": "BOLSA PARA TRANSPORTE DE MATERIAL ESPORTIVO", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 7, "tot": 62930}, {"n": 27, "item": "BOMBA DE AR MANUAL", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 10, "tot": 21110}, {"n": 28, "item": "COLCHONETE D33", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 250, "tot": 1103250}, {"n": 29, "item": "CONE DE AGILIDADE 20CM", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 350, "tot": 626500}, {"n": 30, "item": "CONE DE SINALIZAÇÃO", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 60, "tot": 174000}, {"n": 31, "item": "CONE DISCO PRATO/CHAPÉU CHINÊS", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 350, "tot": 660800}, {"n": 32, "item": "CORDA DE PULAR", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 105, "tot": 240450}, {"n": 33, "item": "CORDA NAVAL", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 35, "tot": 877345}, {"n": 34, "item": "ESCADA DE AGILIDADE", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 70, "tot": 489300}, {"n": 35, "item": "ESTACA DE AGILIDADE (KIT)", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 4, "tot": 144360}, {"n": 36, "item": "FAIXA ELÁSTICA", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 105, "tot": 418950}, {"n": 37, "item": "FITA DE SUSPENSÃO", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 105, "tot": 597450}, {"n": 38, "item": "MEDALHA", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 700, "tot": 516600}, {"n": 39, "item": "MEIA BOLA DE PILATES", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 45, "tot": 939555}, {"n": 40, "item": "PROTETOR BUCAL", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 200, "tot": 530000}, {"n": 41, "item": "REDE DE FUTEBOL DE CAMPO", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 6, "tot": 113700}, {"n": 42, "item": "STEP", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 91, "tot": 636090}, {"n": 43, "item": "TATAME", "tipo": "Material Esportivo", "unid": "unidades", "periodo": "—", "total_un": 100, "tot": 1129500}, {"n": 44, "item": "UNIFORME - CAMISETA DRY FIT", "tipo": "Uniformes", "unid": "unidades", "periodo": "—", "total_un": 1400, "tot": 5796000}, {"n": 45, "item": "UNIFORME - CAMISETA DRY FIT", "tipo": "Uniformes", "unid": "unidades", "periodo": "—", "total_un": 52, "tot": 215280}, {"n": 46, "item": "UNIFORME - COLETE INFANTIL", "tipo": "Uniformes", "unid": "unidades", "periodo": "—", "total_un": 100, "tot": 190000}, {"n": 47, "item": "UNIFORME - KIMONO", "tipo": "Uniformes", "unid": "unidades", "periodo": "—", "total_un": 200, "tot": 5346600}, {"n": 48, "item": "ASSESSORIA DE CONTABILIDADE", "tipo": "Serviços", "unid": "serviço", "periodo": "14 meses", "total_un": 14, "tot": 6860000}, {"n": 49, "item": "Assessoria Jurídica", "tipo": "Serviços", "unid": "serviço", "periodo": "14 meses", "total_un": 14, "tot": 6860000}, {"n": 50, "item": "Assessoria Técnica", "tipo": "Serviços", "unid": "serviço", "periodo": "14 meses", "total_un": 14, "tot": 7000000}, {"n": 51, "item": "Assessoria de Comunicação", "tipo": "Serviços", "unid": "serviço", "periodo": "14 meses", "total_un": 14, "tot": 6860000}, {"n": 52, "item": "Coffe Break - Treinamento de Capacitação", "tipo": "Serviços", "unid": "serviço", "periodo": "1 diária", "total_un": 1, "tot": 262700}, {"n": 53, "item": "Fotográfo", "tipo": "Serviços", "unid": "serviço", "periodo": "7 diárias", "total_un": 7, "tot": 350000}, {"n": 54, "item": "Locação de Caminhão Baú", "tipo": "Serviços", "unid": "unidade", "periodo": "14 diárias", "total_un": 14, "tot": 2100000}, {"n": 55, "item": "Locação de Espaço Físico / Contêiner", "tipo": "Serviços", "unid": "unidade", "periodo": "12 meses", "total_un": 12, "tot": 1560000}, {"n": 56, "item": "Locação de Veículo", "tipo": "Serviços", "unid": "unidade", "periodo": "12 meses", "total_un": 12, "tot": 6600000}, {"n": 57, "item": "Locação de auditório - Treinamento de Capacitação", "tipo": "Serviços", "unid": "dia", "periodo": "1 diária", "total_un": 1, "tot": 278056}, {"n": 58, "item": "Sistema de Monitoramento", "tipo": "Serviços", "unid": "serviço", "periodo": "12 meses", "total_un": 12, "tot": 1440000}, {"n": 59, "item": "Sonorização", "tipo": "Serviços", "unid": "unidade", "periodo": "7 diárias", "total_un": 7, "tot": 980000}, {"n": 60, "item": "Banner", "tipo": "Identidades/Divulgações", "unid": "unidades", "periodo": "—", "total_un": 70, "tot": 469000}, {"n": 61, "item": "Cartaz", "tipo": "Identidades/Divulgações", "unid": "unidades", "periodo": "—", "total_un": 70, "tot": 38500}, {"n": 62, "item": "Faixas", "tipo": "Identidades/Divulgações", "unid": "unidades", "periodo": "—", "total_un": 70, "tot": 1330000}, {"n": 63, "item": "Folder", "tipo": "Identidades/Divulgações", "unid": "unidades", "periodo": "—", "total_un": 7000, "tot": 322000}, {"n": 64, "item": "Kit Lanche", "tipo": "Material Esportivo com Cotação", "unid": "unidades", "periodo": "—", "total_un": 700, "tot": 1120000}, {"n": 65, "item": "Staff - Evento de abertura", "tipo": "Eventos", "unid": "unidades", "periodo": "—", "total_un": 42, "tot": 882000}, {"n": 66, "item": "Água", "tipo": "Alimentação", "unid": "unidades", "periodo": "—", "total_un": 2800, "tot": 196000}], "nucleos": [[1, "Rio de Janeiro/RJ", 4], [2, "Rio de Janeiro/RJ", 4], [3, "Niterói/RJ", 4], [4, "Petrópolis/RJ", 4], [5, "Búzios/RJ", 4], [6, "Volta Redonda/RJ", 4], [7, "Nova Friburgo/RJ", 4]], "turmas": [[1, "Jiu-Jitsu", "Segunda e quarta", 100, 4, 2, 120], [2, "Jiu-Jitsu", "Terça e quinta", 100, 4, 2, 120], [3, "Futebol", "Segunda e quarta", 100, 4, 2, 120], [4, "Funcional", "Terça e quinta", 100, 4, 2, 120], [5, "Funcional", "Terça e quinta", 100, 4, 2, 120], [6, "Futebol", "Segunda e sexta", 100, 4, 2, 120], [7, "Funcional", "Terça e quinta", 100, 4, 2, 120]]};
+const $=id=>document.getElementById(id);
+const H=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=n=>n.toLocaleString('pt-BR');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const items=DATA.itens, nuc=DATA.nucleos, rows=DATA.turmas;
+const dest=[];
+nuc.forEach((n,i)=>{const r=rows[i];if(!r)return;for(let k=1;k<=r[4];k++)dest.push({id:'n'+n[0]+'t'+k,cidade:n[1],nucleo:n[0],turma:k,mod:r[1],dias:r[2],benef:Math.round(r[3]/r[4])})});
+const cidades=[...new Set(nuc.map(n=>n[1]))];
+const dlab=d=>'Núcleo '+d.nucleo+' · Turma '+d.turma+' · '+d.mod;
+const KEY='integra.distribuicao.v1';
+let dist=[];try{dist=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){dist=[]}
+let seq=dist.reduce((m,d)=>Math.max(m,d.id),0);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(dist))}catch(e){}};
+const say=m=>{$('live').textContent=m};
+const uni=i=>i.periodo&&i.periodo!=='—'?i.periodo.replace(/^\d+\s*/,''):(i.unid||'unidades');
+const GR=i=>/Material Esportivo/.test(i.tipo)?'Materiais':i.tipo==='Uniformes'?'Uniformes':i.tipo==='Serviços'?'Serviços':'Divulgação';
+const itens=items.filter(i=>/Material Esportivo|Uniformes|Serviços|Identidades/.test(i.tipo));
+const dist_of=n=>dist.filter(d=>d.item===n);
+const saldo=i=>i.total_un-sum(dist_of(i.n).map(d=>d.qtd));
+const state={g:'Todos',q:'',so:false,cur:null,tab:'itens'};
+function kp(){
+  const tot=sum(itens.map(i=>i.total_un)),dd=sum(dist.map(d=>d.qtd));
+  const zerados=itens.filter(i=>saldo(i)===0).length;
+  $('kp').innerHTML=[['Itens distribuíveis',itens.length],['Distribuições feitas',dist.length],['Itens sem saldo',zerados+' de '+itens.length],['Destinos',dest.length+' turmas em '+nuc.length+' núcleos']].map(k=>'<div class="kpi"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>').join('');
+}
+function rItens(){
+  const gs=['Todos','Materiais','Uniformes','Serviços','Divulgação'];
+  const q=state.q.trim().toLowerCase();
+  const lst=itens.filter(i=>(state.g==='Todos'||GR(i)===state.g)&&(!q||i.item.toLowerCase().includes(q))&&(!state.so||saldo(i)>0));
+  $('p-itens').innerHTML='<div class="box"><div class="filters" role="group" aria-label="Filtrar por grupo">'+gs.map(g=>'<button class="btn auto sm" data-g="'+g+'" aria-pressed="'+(g===state.g)+'">'+g+'</button>').join('')+'</div>'+
+   '<div class="fl"><div><label for="bq">Buscar item</label><input id="bq" class="ed" type="search" value="'+H(state.q)+'" autocomplete="off"></div><label class="inl"><input type="checkbox" class="edc" id="bs"'+(state.so?' checked':'')+'> Só itens com saldo</label></div>'+
+   '<div class="scroll"><table><thead><tr><th>Nº</th><th>Item</th><th class="num">Total</th><th class="num">Distribuído</th><th class="num">Saldo</th><th>Andamento</th><th></th></tr></thead><tbody>'+
+   (lst.length?lst.map(i=>{const s=saldo(i),d=i.total_un-s,p=Math.round(d/i.total_un*100);return '<tr><td>'+i.n+'</td><td><b>'+H(i.item)+'</b><br><span class="tag">'+GR(i)+' · '+H(uni(i))+'</span></td><td class="num">'+N(i.total_un)+'</td><td class="num">'+N(d)+'</td><td class="num"><b>'+N(s)+'</b></td><td style="min-width:110px"><div class="bar" role="img" aria-label="'+p+'% distribuído"><i style="width:'+p+'%"></i></div><span class="tag">'+p+'%</span></td><td><button class="btn primary auto sm" data-dist="'+i.n+'"'+(s===0?' disabled':'')+'>Distribuir</button></td></tr>'}).join(''):'<tr><td colspan="7">Nenhum item encontrado.</td></tr>')+'</tbody></table></div></div>';
+}
+function rDest(){
+  const sel=state.dc||'Todas';
+  const ds=dest.filter(d=>sel==='Todas'||d.cidade===sel);
+  $('p-dest').innerHTML='<div class="box"><div class="fl"><div><label for="bc">Cidade</label><select id="bc" class="ed"><option>Todas</option>'+cidades.map(c=>'<option'+(c===sel?' selected':'')+'>'+H(c)+'</option>').join('')+'</select></div></div>'+
+   '<div class="scroll"><table><thead><tr><th>Cidade</th><th>Núcleo</th><th>Turma</th><th class="num">Benef.</th><th>Itens recebidos</th></tr></thead><tbody>'+ds.map(d=>{const rec=dist.filter(x=>x.dest===d.id);const agg={};rec.forEach(x=>{agg[x.item]=(agg[x.item]||0)+x.qtd});const li=Object.entries(agg).map(([n,q])=>{const it=items.find(i=>i.n==n);return H(it.item)+': <b>'+N(q)+'</b> '+H(uni(it))}).join('<br>');return '<tr><td>'+H(d.cidade)+'</td><td>'+d.nucleo+'</td><td>'+d.turma+' <span class="tag">'+H(d.mod)+'<br>'+H(d.dias)+'</span></td><td class="num">'+d.benef+'</td><td>'+(li||'<span class="tag">Nada distribuído ainda</span>')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+}
+function rHist(){
+  $('p-hist').innerHTML='<div class="box"><h2>Histórico de saídas</h2>'+(dist.length?'<div class="scroll"><table><thead><tr><th>Data</th><th>Item</th><th>Destino</th><th class="num">Quantidade</th><th>Observação</th><th></th></tr></thead><tbody>'+dist.slice().reverse().map(d=>{const it=items.find(i=>i.n===d.item),dt=dest.find(x=>x.id===d.dest);return '<tr><td>'+d.data.split('-').reverse().join('/')+'</td><td>'+H(it.item)+'</td><td>'+H(dt.cidade)+'<br><span class="tag">'+H(dlab(dt))+'</span></td><td class="num">'+N(d.qtd)+' <span class="tag">'+H(uni(it))+'</span></td><td>'+H(d.obs||'')+'</td><td><button class="btn auto sm" data-rm="'+d.id+'" aria-label="Remover saída de '+H(it.item)+'">Remover</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub">Nenhuma saída registrada.</p>')+'</div>';
+}
+function renderAll(){kp();rItens();rDest();rHist()}
+/* abas */
+const TABS=[['itens','Itens'],['dest','Por destino'],['hist','Histórico']];
+$('tabs').innerHTML=TABS.map((t,i)=>'<button role="tab" id="t-'+t[0]+'" aria-controls="p-'+t[0]+'" aria-selected="'+(i==0)+'" tabindex="'+(i==0?0:-1)+'">'+t[1]+'</button>').join('');
+function sel(id){state.tab=id;TABS.forEach(t=>{const b=$('t-'+t[0]),on=t[0]==id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p-'+t[0]).hidden=!on})}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)sel(b.id.slice(2))});
+$('tabs').addEventListener('keydown',e=>{const k=TABS.findIndex(t=>t[0]==state.tab);let n=k;if(e.key=='ArrowRight')n=(k+1)%3;else if(e.key=='ArrowLeft')n=(k+2)%3;else return;sel(TABS[n][0]);$('t-'+TABS[n][0]).focus()});
+/* diálogo */
+const cur=()=>itens.find(i=>i.n===state.cur);
+function dlgHead(){const i=cur(),s=saldo(i);$('dt').textContent='Distribuir: '+i.item;$('dsum').innerHTML='Total <b>'+N(i.total_un)+'</b> '+H(uni(i))+' · já distribuído <b>'+N(i.total_un-s)+'</b> · saldo <b>'+N(s)+'</b>';$('dqh').textContent='Máximo: '+N(s);$('dgo').disabled=s===0;
+  const l=dist_of(i.n);$('dlist').innerHTML=l.length?'<table><thead><tr><th>Destino</th><th class="num">Qtd</th><th></th></tr></thead><tbody>'+l.map(d=>{const dt=dest.find(x=>x.id===d.dest);return '<tr><td>'+H(dt.cidade)+' · '+H(dlab(dt))+'</td><td class="num">'+N(d.qtd)+'</td><td><button type="button" class="btn auto sm" data-rm="'+d.id+'">Remover</button></td></tr>'}).join('')+'</tbody></table>':'<p class="sub">Nada distribuído ainda.</p>'}
+function fillCidade(){$('dc').innerHTML='<option value="">Escolha a cidade</option>'+cidades.map(c=>'<option>'+H(c)+'</option>').join('');$('dn').innerHTML='<option value="">Escolha a cidade primeiro</option>';$('dn').disabled=true;$('dtu').innerHTML='<option value="">Escolha o núcleo primeiro</option>';$('dtu').disabled=true}
+function openDlg(n){state.cur=n;fillCidade();$('dq').value='';$('dd').value=new Date().toISOString().slice(0,10);$('do').value='';$('derr').hidden=true;$('dok').hidden=true;dlgHead();$('dlg').showModal();$('dc').focus()}
+$('dc').onchange=()=>{const c=$('dc').value;const ns=nuc.filter(n=>n[1]===c);$('dn').innerHTML='<option value="">Escolha o núcleo</option>'+ns.map(n=>'<option value="'+n[0]+'">Núcleo '+n[0]+'</option>').join('');$('dn').disabled=!c;$('dtu').innerHTML='<option value="">Escolha o núcleo primeiro</option>';$('dtu').disabled=true};
+$('dn').onchange=()=>{const n=+$('dn').value;const ds=dest.filter(d=>d.nucleo===n);$('dtu').innerHTML=n?'<option value="">Escolha a turma</option><option value="todas">Todas as turmas do núcleo (dividir igualmente)</option>'+ds.map(d=>'<option value="'+d.id+'">Turma '+d.turma+' · '+H(d.mod)+' · '+H(d.dias)+'</option>').join(''):'<option value="">Escolha o núcleo primeiro</option>';$('dtu').disabled=!n};
+function err(m,el){$('dok').hidden=true;$('derr').textContent=m;$('derr').hidden=false;if(el){el.setAttribute('aria-invalid','true');el.focus()}}
+$('df').addEventListener('submit',e=>{e.preventDefault();
+  ['dc','dn','dtu','dq','dd'].forEach(i=>$(i).removeAttribute('aria-invalid'));
+  const i=cur(),s=saldo(i);
+  if(!$('dc').value)return err('Escolha a cidade.',$('dc'));
+  if(!$('dn').value)return err('Escolha o núcleo.',$('dn'));
+  if(!$('dtu').value)return err('Escolha a turma.',$('dtu'));
+  const raw=$('dq').value.replace(/\./g,'').trim();
+  if(!/^\d+$/.test(raw)||+raw<1)return err('Digite uma quantidade inteira maior que zero.',$('dq'));
+  const q=+raw;
+  if(q>s)return err('A quantidade passa do saldo: restam '+N(s)+' '+uni(i)+'.',$('dq'));
+  if(!$('dd').value)return err('Informe a data.',$('dd'));
+  const alvo=$('dtu').value==='todas'?dest.filter(d=>d.nucleo===+$('dn').value):[dest.find(d=>d.id===$('dtu').value)];
+  const base=Math.floor(q/alvo.length),resto=q%alvo.length;let n=0;
+  alvo.forEach((d,k)=>{const qq=base+(k<resto?1:0);if(qq>0){dist.push({id:++seq,item:i.n,dest:d.id,qtd:qq,data:$('dd').value,obs:$('do').value.trim()});n++}});
+  save();$('derr').hidden=true;
+  const msg=N(q)+' '+uni(i)+' de '+i.item+' para '+(alvo.length>1?'o núcleo '+$('dn').value+' ('+n+' turmas)':dlab(alvo[0]))+'. Saldo agora: '+N(saldo(i))+'.';
+  $('dok').textContent=msg;$('dok').hidden=false;say(msg);
+  $('dq').value='';dlgHead();renderAll();$('dq').focus();
+});
+$('dx').onclick=$('dc2').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{renderAll();const b=document.querySelector('[data-dist="'+state.cur+'"]');if(b&&!b.disabled)b.focus()});
+/* ações da página */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.g){state.g=t.dataset.g;rItens();document.querySelector('[data-g="'+state.g+'"]').focus();return}
+  if(t.dataset.dist){openDlg(+t.dataset.dist);return}
+  if(t.dataset.rm){const d=dist.find(x=>x.id===+t.dataset.rm);if(!d)return;if(!confirm('Remover esta saída? A quantidade volta para o saldo do item.'))return;dist=dist.filter(x=>x!==d);save();if($('dlg').open)dlgHead();renderAll();say('Saída removida. A quantidade voltou ao saldo.');return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='bq'){const p=e.target.selectionStart;state.q=e.target.value;rItens();const b=$('bq');b.focus();b.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{if(e.target.id==='bs'){state.so=e.target.checked;rItens();$('bs').focus()}if(e.target.id==='bc'){state.dc=e.target.value;rDest();$('bc').focus()}});
+renderAll();
+</script>
+<script src="../admin.js?v=20261114e" defer></script>
+<script src="../components.js?v=20261114e" defer></script>
+</body></html>
