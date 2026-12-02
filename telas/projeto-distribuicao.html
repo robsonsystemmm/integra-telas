@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../tokens.css?v=20261114e">
 <link rel="stylesheet" href="../components.css?v=20261114e">
 <link rel="stylesheet" href="../admin.css?v=20261114e">
-<link rel="stylesheet" href="../importacao.css?v=20261202e">
+<link rel="stylesheet" href="../importacao.css?v=20261202f">
 
 </head>
 <body>
@@ -74,7 +74,7 @@
 <div class="imp">
 <div class="imp-demo" role="note"><b>Tela de referência.</b> O projeto 028029/2026 usa os dados reais da proposta; o EXEMPLO-001 é inventado, só para mostrar a troca de projeto. As distribuições ficam só neste navegador; nada é gravado no sistema.</div>
 <div class="page-head"><div><h1>Distribuição de itens</h1><p>Retire uma quantidade de um item e direcione para uma cidade, um núcleo e uma turma. O saldo do item diminui na hora.</p></div></div>
-<div class="box"><div class="fl"><div><label for="sp">Projeto</label><select id="sp" class="ed" style="min-width:min(100%,560px)"></select></div></div><p class="tag" id="sp-info" style="margin:0"></p></div>
+<div class="box"><div class="fl"><div class="cbx"><label for="sp">Projeto</label><div class="cbx-w"><input id="sp" class="ed" type="text" role="combobox" aria-expanded="false" aria-controls="sp-list" aria-autocomplete="list" aria-haspopup="listbox" autocomplete="off" spellcheck="false" placeholder="Digite o número, o nome ou o proponente"><button type="button" class="btn auto" id="sp-btn" aria-label="Mostrar todos os projetos" aria-expanded="false" aria-controls="sp-list" tabindex="-1">▾</button></div><ul id="sp-list" role="listbox" aria-label="Projetos" hidden></ul></div></div><p class="tag" id="sp-info" style="margin:0"></p></div>
 <div class="kpis" id="kp"></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <div role="tablist" aria-label="Seções" id="tabs"></div>
@@ -154,12 +154,46 @@ function rDest(){
 function rHist(){
   $('p-hist').innerHTML='<div class="box"><h2>Histórico de saídas</h2>'+(dist.length?'<div class="scroll"><table><thead><tr><th>Data</th><th>Item</th><th>Destino</th><th class="num">Quantidade</th><th>Observação</th><th></th></tr></thead><tbody>'+dist.slice().reverse().map(d=>{const it=items.find(i=>i.n===d.item),dt=dest.find(x=>x.id===d.dest);return '<tr><td>'+d.data.split('-').reverse().join('/')+'</td><td>'+H(it.item)+'</td><td>'+H(dt.cidade)+'<br><span class="tag">'+H(dlab(dt))+'</span></td><td class="num">'+N(d.qtd)+' <span class="tag">'+H(uni(it))+'</span></td><td>'+H(d.obs||'')+'</td><td><button class="btn auto sm" data-rm="'+d.id+'" aria-label="Remover saída de '+H(it.item)+'">Remover</button></td></tr>'}).join('')+'</tbody></table></div>':'<p class="sub">Nenhuma saída registrada.</p>')+'</div>';
 }
+const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const plabel=p=>p.numero+' · '+p.nome+' · '+p.proponente;
+const cb={open:false,idx:-1,list:[],typing:false};
 function rProj(){
-  $('sp').innerHTML=PROJ.map(p=>'<option value="'+H(p.id)+'"'+(p.id===proj.id?' selected':'')+'>'+H(p.numero)+' · '+H(p.nome)+' · '+H(p.proponente)+'</option>').join('');
-  $('sp-info').innerHTML=PROJ.length+(PROJ.length===1?' projeto disponível':' projetos disponíveis')+' · os itens, núcleos e turmas abaixo são do projeto escolhido'+(proj.exemplo?' <span class="pill warn">Exemplo fictício</span>':'');
+  if(!cb.typing)$('sp').value=plabel(proj);
+  $('sp-info').innerHTML=PROJ.length+(PROJ.length===1?' projeto disponível':' projetos disponíveis')+' · escolha na lista (botão ▾) ou digite para filtrar; os itens, núcleos e turmas abaixo são do projeto escolhido'+(proj.exemplo?' <span class="pill warn">Exemplo fictício</span>':'');
 }
+function cbList(){
+  const q=cb.typing?norm($('sp').value).split(/\s+/).filter(Boolean):[];
+  cb.list=PROJ.filter(p=>{const h=norm(plabel(p));return q.every(t=>h.includes(t))});
+}
+function cbDraw(){
+  const ul=$('sp-list');
+  ul.innerHTML=cb.list.length?cb.list.map((p,i)=>'<li role="option" id="sp-o'+i+'" data-id="'+H(p.id)+'" aria-selected="'+(p.id===proj.id)+'" class="'+(i===cb.idx?'act':'')+'"><b>'+H(p.numero)+'</b> · '+H(p.nome)+'<br><span class="tag">'+H(p.proponente)+(p.exemplo?' · exemplo fictício':'')+'</span></li>').join(''):'<li class="vazio" role="option" aria-disabled="true">Nenhum projeto encontrado</li>';
+  ul.hidden=!cb.open;$('sp').setAttribute('aria-expanded',cb.open);$('sp-btn').setAttribute('aria-expanded',cb.open);
+  if(cb.open&&cb.idx>=0){$('sp').setAttribute('aria-activedescendant','sp-o'+cb.idx);const o=$('sp-o'+cb.idx);if(o&&o.scrollIntoView)o.scrollIntoView({block:'nearest'})}else $('sp').removeAttribute('aria-activedescendant');
+  if(cb.open)say(cb.list.length?cb.list.length+(cb.list.length===1?' projeto encontrado':' projetos encontrados'):'Nenhum projeto encontrado');
+}
+function cbOpen(all){cb.open=true;if(all)cb.typing=false;cbList();cb.idx=Math.max(0,cb.list.findIndex(p=>p.id===proj.id));if(cb.typing)cb.idx=cb.list.length?0:-1;cbDraw()}
+function cbClose(){cb.open=false;cb.typing=false;cb.idx=-1;cbDraw();$('sp').value=plabel(proj)}
+function cbPick(id){cb.open=false;cb.typing=false;cb.idx=-1;cbDraw();if(id!==proj.id)trocar(id);else $('sp').value=plabel(proj)}
+$('sp').addEventListener('input',()=>{cb.typing=true;cbOpen(false)});
+$('sp').addEventListener('focus',()=>{$('sp').select()});
+$('sp').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();if(!cb.open){cbOpen(true)}else{cb.idx=Math.min(cb.list.length-1,cb.idx+1);cbDraw()}}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(cb.open){cb.idx=Math.max(0,cb.idx-1);cbDraw()}}
+  else if(e.key==='Home'&&cb.open){e.preventDefault();cb.idx=0;cbDraw()}
+  else if(e.key==='End'&&cb.open){e.preventDefault();cb.idx=cb.list.length-1;cbDraw()}
+  else if(e.key==='Enter'){if(cb.open&&cb.idx>=0&&cb.list[cb.idx]){e.preventDefault();cbPick(cb.list[cb.idx].id)}}
+  else if(e.key==='Escape'){if(cb.open){e.preventDefault();cbClose()}}
+  else if(e.key==='Tab'){if(cb.open)cbClose()}
+});
+$('sp').addEventListener('blur',()=>{setTimeout(()=>{if(cb.open&&document.activeElement!==$('sp')&&document.activeElement!==$('sp-btn'))cbClose()},120)});
+$('sp-btn').addEventListener('mousedown',e=>e.preventDefault());
+$('sp-btn').addEventListener('click',()=>{if(cb.open)cbClose();else{$('sp').focus();cbOpen(true)}});
+$('sp-list').addEventListener('mousedown',e=>e.preventDefault());
+$('sp-list').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(li)cbPick(li.dataset.id)});
+document.addEventListener('click',e=>{if(cb.open&&!e.target.closest('.cbx'))cbClose()});
 function renderAll(){rProj();kp();rItens();rDest();rHist()}
-function trocar(id){state.cur=null;state.dc=undefined;state.q='';state.g='Todos';state.so=false;setProj(id);renderAll();say('Projeto '+proj.numero+' selecionado. '+itens.length+' itens para distribuir.')}
+function trocar(id){state.cur=null;state.dc=undefined;state.q='';state.g='Todos';state.so=false;setProj(id);renderAll();say('Projeto '+proj.numero+' selecionado. '+itens.length+' itens para distribuir.');$('sp').focus()}
 /* abas */
 const TABS=[['itens','Itens'],['dest','Por destino'],['hist','Histórico']];
 $('tabs').innerHTML=TABS.map((t,i)=>'<button role="tab" id="t-'+t[0]+'" aria-controls="p-'+t[0]+'" aria-selected="'+(i==0)+'" tabindex="'+(i==0?0:-1)+'">'+t[1]+'</button>').join('');
@@ -203,7 +237,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.dataset.rm){const d=dist.find(x=>x.id===+t.dataset.rm);if(!d)return;if(!confirm('Remover esta saída? A quantidade volta para o saldo do item.'))return;dist=dist.filter(x=>x!==d);save();if($('dlg').open)dlgHead();renderAll();say('Saída removida. A quantidade voltou ao saldo.');return}
 });
 document.addEventListener('input',e=>{if(e.target.id==='bq'){const p=e.target.selectionStart;state.q=e.target.value;rItens();const b=$('bq');b.focus();b.setSelectionRange(p,p)}});
-document.addEventListener('change',e=>{if(e.target.id==='sp'){trocar(e.target.value);$('sp').focus();return}if(e.target.id==='bs'){state.so=e.target.checked;rItens();$('bs').focus()}if(e.target.id==='bc'){state.dc=e.target.value;rDest();$('bc').focus()}});
+document.addEventListener('change',e=>{if(e.target.id==='bs'){state.so=e.target.checked;rItens();$('bs').focus()}if(e.target.id==='bc'){state.dc=e.target.value;rDest();$('bc').focus()}});
 (function(){let id=null;try{id=new URL(location.href).searchParams.get('projeto')||localStorage.getItem('integra.distribuicao.proj')}catch(e){}setProj(id);renderAll()})();
 </script>
 <script src="../admin.js?v=20261114e" defer></script>
