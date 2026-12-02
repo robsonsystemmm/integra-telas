@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../tokens.css?v=20261114e">
 <link rel="stylesheet" href="../components.css?v=20261114e">
 <link rel="stylesheet" href="../admin.css?v=20261114e">
-<link rel="stylesheet" href="../importacao.css?v=20261202g">
+<link rel="stylesheet" href="../importacao.css?v=20261202h">
 
 </head>
 <body>
@@ -72,17 +72,40 @@
     </header>
     <main id="main" tabindex="-1">
 <div class="imp">
-<div class="imp-demo" role="note"><b>Tela de referência.</b> Nesta etapa o sistema ainda não lê os PDFs: o botão “Usar proposta de exemplo” abre a revisão já preenchida com os dados da proposta 028029/2026.</div>
+<div class="imp-demo" role="note"><b>Tela de referência.</b> Nesta etapa o sistema ainda não lê os arquivos (Excel ou PDF): o botão “Usar … de exemplo” abre a revisão já preenchida com os dados da proposta 028029/2026.</div>
 
-<div class="page-head"><div><h1>Importar projeto</h1><p>Envie os dois arquivos da mesma proposta. O sistema separa o conteúdo em Projeto, Financeiro e RH e mostra tudo para conferência antes de gravar.</p></div></div>
+<div class="page-head"><div><h1>Importar projeto</h1><p>Envie a planilha no modelo do INTEGRA ou os dois PDFs da mesma proposta. O sistema separa o conteúdo em Projeto, Financeiro e RH e mostra tudo para conferência antes de gravar.</p></div></div>
 <ol class="steps" aria-label="Etapas"><li aria-current="step"><span>1</span>Enviar</li><li><span>2</span>Conferir</li><li><span>3</span>Confirmar</li></ol>
+<section class="box" aria-labelledby="h-mod"><h2 id="h-mod">Modelos para importação</h2>
+<p class="sub">Use o modelo do INTEGRA para montar o arquivo, ou envie os dois PDFs do Transferegov. Os campos são os mesmos nos dois formatos.</p>
+<div class="mod-list">
+<div class="mod"><div><b>Modelo em branco (Excel)</b><span class="meta">modelo-importacao-projeto.xlsx · 14 abas com listas, validações e a aba Conferência</span></div><a class="btn primary auto" href="../modelos/modelo-importacao-projeto.xlsx" download>Baixar modelo</a></div>
+<div class="mod"><div><b>Modelo preenchido (exemplo)</b><span class="meta">modelo-importacao-projeto-exemplo.xlsx · proposta 028029/2026, para ver como preencher</span></div><a class="btn auto" href="../modelos/modelo-importacao-projeto-exemplo.xlsx" download>Baixar exemplo</a></div>
+</div>
+<details class="mod-det"><summary>O que tem em cada aba do modelo</summary>
+<div class="scroll"><table><thead><tr><th>Aba</th><th>Conteúdo</th><th>Vira, no sistema</th></tr></thead><tbody>
+<tr><td>LEIA-ME</td><td>Passo a passo e regras do padrão</td><td>—</td></tr>
+<tr><td>Proposta</td><td>Número, tipo de parceria, GND, repasse, público, vigência, proponente, elaborador</td><td>Projeto</td></tr>
+<tr><td>Textos</td><td>Objetivos, metodologia, justificativas e demais textos longos</td><td>Projeto</td></tr>
+<tr><td>Localidades, Modalidades, Núcleos, Turmas</td><td>Cidades com IDH, vagas por modalidade, núcleos e turmas</td><td>Projeto</td></tr>
+<tr><td>Orçamento, Cotações</td><td>Itens da planilha de custos e as cotações de cada item</td><td>Financeiro</td></tr>
+<tr><td>RH</td><td>Quadro de cargos previsto (sem pessoas reais)</td><td>RH</td></tr>
+<tr><td>Opções, Eventos</td><td>Caixas marcadas do formulário e eventos</td><td>Projeto</td></tr>
+<tr><td>Conferência</td><td>Fórmulas que repetem as conferências do sistema. Tudo deve estar com OK.</td><td>Ignorada na importação</td></tr>
+<tr><td>Dicionário</td><td>Cada campo: tipo, obrigatório, onde está no PDF e onde vai no banco</td><td>Só consulta</td></tr>
+</tbody></table></div></details></section>
+<fieldset class="fmt"><legend>Formato do envio</legend>
+<label class="inl"><input type="radio" name="fmt" value="xlsx" class="edc" checked> Planilha Excel (modelo INTEGRA)</label>
+<label class="inl"><input type="radio" name="fmt" value="pdf" class="edc"> Dois PDFs do Transferegov</label></fieldset>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
 <form id="f" novalidate>
-<div class="grid">
+<div id="m-xls" class="grid"><div><label class="drop" id="d3" for="f3"><span class="t">Planilha do projeto (modelo INTEGRA)</span><span class="h">Arraste o arquivo .xlsx aqui ou toque para escolher. Só .xlsx, até 20 MB.</span></label><input id="f3" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="e3"><div id="e3" role="status"></div></div></div>
+<div id="m-pdf" class="grid" hidden>
 <div><label class="drop" id="d1" for="f1"><span class="t">1. Projeto Técnico Pedagógico</span><span class="h">Arraste o PDF aqui ou toque para escolher. Só PDF, até 20 MB.</span></label><input id="f1" type="file" accept="application/pdf,.pdf" aria-describedby="e1"><div id="e1" role="status"></div></div>
 <div><label class="drop" id="d2" for="f2"><span class="t">2. Planilha de Custos</span><span class="h">Arraste o PDF aqui ou toque para escolher. Só PDF, até 20 MB.</span></label><input id="f2" type="file" accept="application/pdf,.pdf" aria-describedby="e2"><div id="e2" role="status"></div></div>
 </div>
 <div class="box" style="margin-top:16px"><h2>Antes de enviar</h2>
-<ul class="rules"><li>Os dois arquivos precisam ser da mesma proposta (mesmo número e mesmo CNPJ).</li><li>Se a proposta já foi importada, o sistema avisa e não cria outro projeto.</li><li>Nada é gravado agora: você confere os dados na próxima tela e só então confirma.</li><li>Os arquivos ficam guardados em área privada e só quem tem permissão de importação vê.</li></ul></div>
+<ul class="rules"><li>No Excel, use o modelo do INTEGRA sem mudar abas nem colunas. Nos PDFs, os dois arquivos precisam ser da mesma proposta (mesmo número e mesmo CNPJ).</li><li>Se a proposta já foi importada, o sistema avisa e não cria outro projeto.</li><li>Nada é gravado agora: você confere os dados na próxima tela e só então confirma.</li><li>Os arquivos ficam guardados em área privada e só quem tem permissão de importação vê.</li></ul></div>
 <div id="prog" hidden class="box" aria-live="polite"><b id="ptxt">Lendo os arquivos…</b><div class="bar"><i id="pbar"></i></div></div>
 <div class="actions"><button class="btn primary auto" id="go" type="submit" disabled>Ler arquivos</button><button class="btn auto" id="ex" type="button">Usar proposta de exemplo (028029/2026)</button><button class="btn auto" id="clr" type="button">Limpar</button></div>
 </form>
@@ -94,6 +117,11 @@
 <tr><td>Dois arquivos iguais</td><td>Os dois campos têm o mesmo arquivo. Envie o Projeto Técnico Pedagógico e a Planilha de Custos.</td></tr>
 <tr><td>Propostas diferentes</td><td>Os arquivos são de propostas diferentes (028029/2026 e 031200/2026). Envie os dois da mesma proposta.</td></tr>
 <tr><td>Já importada</td><td>A proposta 028029/2026 já foi importada em 01/12/2026. Abra o projeto para editar.</td></tr>
+<tr><td>Excel com extensão errada</td><td>Este arquivo não é uma planilha .xlsx. Baixe o modelo do INTEGRA, preencha e salve como .xlsx.</td></tr>
+<tr><td>Excel antigo ou com macros</td><td>Arquivos .xls e .xlsm não são aceitos. Abra no Excel e salve como .xlsx.</td></tr>
+<tr><td>Aba ou coluna do modelo ausente</td><td>A aba “Orçamento” não está no arquivo. Use o modelo atual do INTEGRA sem renomear abas.</td></tr>
+<tr><td>Campo obrigatório vazio</td><td>Faltam 3 campos obrigatórios (Proposta: número, CNPJ do proponente; Orçamento: linha 12, valor unitário). Nada foi gravado.</td></tr>
+<tr><td>Valor fora do padrão</td><td>Aba Orçamento, linha 12: o valor unitário “R$ 1.810” não é um número. Digite 1810,00.</td></tr>
 <tr><td>Formato não reconhecido</td><td>Não consegui ler este arquivo no formato esperado. Nada foi gravado.</td></tr>
 </tbody></table></div>
 
@@ -102,32 +130,50 @@
   </div>
 </div>
 <script>
-const MAX=20*1024*1024;const st={1:null,2:null};
+const MAX=20*1024*1024;const st={1:null,2:null,3:null};
 const $=id=>document.getElementById(id);
+const mode=()=>document.querySelector('input[name=fmt]:checked').value;
+const NOMES={1:'1. Projeto Técnico Pedagógico',2:'2. Planilha de Custos',3:'Planilha do projeto (modelo INTEGRA)'};
+const DICA={1:'Arraste o PDF aqui ou toque para escolher. Só PDF, até 20 MB.',2:'Arraste o PDF aqui ou toque para escolher. Só PDF, até 20 MB.',3:'Arraste o arquivo .xlsx aqui ou toque para escolher. Só .xlsx, até 20 MB.'};
 function size(n){return n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.ceil(n/1024)+' KB'}
+function check(k,f){
+  if(k===3){
+    if(/\.(xls|xlsm|xlsb)$/i.test(f.name))return 'Arquivos .xls e .xlsm não são aceitos. Abra no Excel e salve como .xlsx.';
+    if(!/\.xlsx$/i.test(f.name))return 'Este arquivo não é uma planilha .xlsx. Baixe o modelo do INTEGRA, preencha e salve como .xlsx.';
+  }else{
+    if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name)))return 'Este arquivo não é um PDF. Envie o PDF gerado pelo Transferegov.';
+  }
+  if(f.size>MAX)return 'O arquivo passa de 20 MB. Envie um arquivo menor.';
+  if(k<3&&st[3-k]&&st[3-k].name===f.name&&st[3-k].size===f.size)return 'Os dois campos têm o mesmo arquivo. Envie o Projeto Técnico Pedagógico e a Planilha de Custos.';
+  return '';
+}
 function show(k,f,example){
   const d=$('d'+k),e=$('e'+k);e.innerHTML='';d.classList.remove('has');st[k]=null;
-  if(!f){d.querySelector('.t').textContent=k==1?'1. Projeto Técnico Pedagógico':'2. Planilha de Custos';d.querySelector('.h').textContent='Arraste o PDF aqui ou toque para escolher. Só PDF, até 20 MB.';upd();return}
-  let err='';
-  if(!example){ if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name)))err='Este arquivo não é um PDF. Envie o PDF gerado pelo Transferegov.'; else if(f.size>MAX)err='O arquivo passa de 20 MB. Envie um arquivo menor.'; else if(st[3-k]&&st[3-k].name===f.name&&st[3-k].size===f.size)err='Os dois campos têm o mesmo arquivo. Envie o Projeto Técnico Pedagógico e a Planilha de Custos.';}
+  if(!f){d.querySelector('.t').textContent=NOMES[k];d.querySelector('.h').textContent=DICA[k];upd();return}
+  const err=example?'':check(k,f);
   if(err){e.innerHTML='<div class="msg danger">'+err+'</div>';upd();return}
   st[k]={name:f.name,size:f.size};d.classList.add('has');
-  d.querySelector('.t').textContent=(k==1?'1. Projeto Técnico Pedagógico':'2. Planilha de Custos');
+  d.querySelector('.t').textContent=NOMES[k];
   d.querySelector('.h').innerHTML='<span class="file"><span><b>'+f.name.replace(/[<>&]/g,'')+'</b><br><span class="meta">'+size(f.size)+(example?' · exemplo':'')+'</span></span><span class="pill ok">Pronto</span></span>';
   upd();
 }
-function upd(){$('go').disabled=!(st[1]&&st[2])}
-['1','2'].forEach(k=>{const inp=$('f'+k),d=$('d'+k);
+function upd(){$('go').disabled=!(mode()==='xlsx'?st[3]:(st[1]&&st[2]))}
+function setMode(){const x=mode()==='xlsx';$('m-xls').hidden=!x;$('m-pdf').hidden=x;
+  $('ex').textContent=x?'Usar planilha de exemplo (028029/2026)':'Usar proposta de exemplo (028029/2026)';upd();
+  const live=$('live');if(live)live.textContent=x?'Envio por planilha Excel.':'Envio por dois PDFs.'}
+document.querySelectorAll('input[name=fmt]').forEach(r=>r.addEventListener('change',setMode));
+['1','2','3'].forEach(k=>{const inp=$('f'+k),d=$('d'+k);
   inp.addEventListener('change',()=>show(+k,inp.files[0]));
   ['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));
   ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));
   d.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)show(+k,f)});});
-$('clr').onclick=()=>{$('f1').value='';$('f2').value='';show(1,null);show(2,null)};
+$('clr').onclick=()=>{['f1','f2','f3'].forEach(i=>$(i).value='');show(1,null);show(2,null);show(3,null)};
 function run(){ $('prog').hidden=false;$('go').disabled=true;$('ex').disabled=true;
-  const steps=[[25,'Enviando para área privada…'],[55,'Lendo Projeto, Financeiro e RH…'],[85,'Fazendo as conferências automáticas…'],[100,'Pronto. Abrindo a revisão…']];let i=0;
+  const steps=[[25,'Enviando para área privada…'],[55,mode()==='xlsx'?'Lendo as abas da planilha…':'Lendo Projeto, Financeiro e RH…'],[85,'Fazendo as conferências automáticas…'],[100,'Pronto. Abrindo a revisão…']];let i=0;
   (function n(){ if(i>=steps.length){location.href='projeto-importacao-revisao.html';return} $('pbar').style.width=steps[i][0]+'%';$('ptxt').textContent=steps[i][1];i++;setTimeout(n,650)})();}
-$('f').addEventListener('submit',e=>{e.preventDefault();if(st[1]&&st[2])run()});
-$('ex').onclick=()=>{show(1,{name:'proposta_028029_2026.pdf',size:67584},true);show(2,{name:'Planilha_de_Custos_-_Proposta_N_028029_2026.pdf',size:55296},true);run()};
+$('f').addEventListener('submit',e=>{e.preventDefault();if(!$('go').disabled)run()});
+$('ex').onclick=()=>{if(mode()==='xlsx'){show(3,{name:'modelo-importacao-projeto-exemplo.xlsx',size:49514},true)}else{show(1,{name:'proposta_028029_2026.pdf',size:67584},true);show(2,{name:'Planilha_de_Custos_-_Proposta_N_028029_2026.pdf',size:55296},true)}run()};
+setMode();
 </script>
 <script src="../admin.js?v=20261114e" defer></script>
 <script src="../components.js?v=20261114e" defer></script>
