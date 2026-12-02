@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../tokens.css?v=20261114e">
 <link rel="stylesheet" href="../components.css?v=20261114e">
 <link rel="stylesheet" href="../admin.css?v=20261114e">
-<link rel="stylesheet" href="../importacao.css?v=20261202a">
+<link rel="stylesheet" href="../importacao.css?v=20261202c">
 
 </head>
 <body>
@@ -83,8 +83,8 @@
 <section id="p-fin" role="tabpanel" hidden></section>
 <section id="p-rh" role="tabpanel" hidden></section>
 
-<div class="foot"><label><input type="checkbox" id="ok"> Conferi as três abas e os alertas</label>
-<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger auto" id="disc">Descartar importação</button><button class="btn primary auto" id="conf" disabled>Confirmar e gravar</button></span></div>
+<div class="foot"><span style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><label><input type="checkbox" id="ok"> Conferi as três abas e os alertas</label><span class="tag" id="nchg" aria-live="polite"></span></span>
+<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn auto" id="undo" disabled>Desfazer última alteração</button><button class="btn danger auto" id="disc">Descartar importação</button><button class="btn primary auto" id="conf" disabled>Confirmar e gravar</button></span></div>
 </div>
 </main>
   </div>
@@ -105,9 +105,9 @@ function cnpjOk(c){c=digits(c);if(c.length!==14||/^(\d)\1+$/.test(c))return fals
 function cnpjFmt(c){c=digits(c);return c.length===14?c.slice(0,2)+'.'+c.slice(2,5)+'.'+c.slice(5,8)+'/'+c.slice(8,12)+'-'+c.slice(12):c}
 function moneyToCents(s){s=String(s).replace(/[^\d,]/g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)?Math.round(v*100):null}
 const hTurma=t=>t[4]*t[5]*t[6];
-const state={open:null,accepted:{},log:[],filtro:'Todos'};
+const state={open:null,accepted:{},log:[],filtro:'Todos',undo:[]};
 const now=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-function logIt(campo,de,para){state.log.push({campo,de,para,quando:now()})}
+function logIt(campo,de,para,u){state.log.push({campo,de,para,quando:now(),u:!!u})}
 function say(msg){$('live').textContent=msg}
 
 /* ---------- conferências (recalculadas a cada correção) ---------- */
@@ -139,7 +139,7 @@ function compute(){
   const forn={};I.forEach(i=>i.cot.forEach(c=>{(forn[c.empresa]=forn[c.empresa]||{})[c.cnpj]=(forn[c.empresa][c.cnpj]||[]).concat(i.n)}));
   const probs=[];
   Object.entries(forn).forEach(([e,m])=>{const cs=Object.keys(m);cs.forEach(c=>{const ruim=!cnpjOk(c);if(ruim||cs.length>1)probs.push({empresa:e,cnpj:c,itens:m[c],ruim,multi:cs.length>1,outros:cs.filter(x=>x!==c)})})});
-  if(probs.length){const inv=probs.filter(p=>p.ruim).map(p=>p.empresa+' '+p.cnpj+' (itens '+p.itens.join(', ')+')');const dup=[...new Set(probs.filter(p=>p.multi).map(p=>p.empresa))];A('cnpj','cnpj','CNPJ de fornecedor com problema',(inv.length?'Dígito verificador inválido: '+inv.join('; ')+'. ':'')+(dup.length?'Aparece com mais de um CNPJ: '+dup.join('; ')+'.':''))}
+  if(probs.length)A('cnpj','cnpj','CNPJ de fornecedor com problema',probs.map(p=>p.empresa+' '+p.cnpj+' (itens '+p.itens.join(', ')+')'+(p.ruim?' · dígito verificador inválido':'')+(p.multi?' · o mesmo fornecedor aparece também com '+p.outros.join(' e '):'')).join('. '));
   else oks.push({t:'CNPJs dos fornecedores válidos e consistentes',d:'Nenhum fornecedor com dois CNPJs'});
   state.probs=probs;
   if(naoMenor.length)A('menor',null,'Cotação escolhida não é a mais barata',naoMenor.map(i=>'item '+i.n).join(', '));else oks.push({t:'A cotação escolhida é a de menor valor em todos os itens com cotação',d:'Itens 1 a 18 e 48 a 66'});
@@ -171,67 +171,177 @@ function fixForm(a){
   if(a.fix==='bolsa')return '<div class="fix"><label for="f-bolsa">Descrição do material (seção 3.10)</label><textarea id="f-bolsa" rows="4">'+H(D.extra.bolsa)+'</textarea><p class="tag">Remova ou troque o trecho sobre ginástica rítmica.</p><div class="acts"><button class="btn primary auto sm" data-save="bolsa">Salvar correção</button><button class="btn auto sm" data-cancel>Cancelar</button></div></div>';
   return '';
 }
-function applySave(kind){
+function applySave(kind){const s=JSON.stringify(D);const r=applySaveInner(kind);if(r){state.undo.push(s);}return r}
+function applySaveInner(kind){
   if(kind==='dirigente'){const v=$('f-dir').value.trim();if(!v||/\d/.test(v)){say('Digite um nome sem números.');$('f-dir').setAttribute('aria-invalid','true');$('f-dir').focus();return false}
-    logIt('Nome do dirigente',P.proponente.dirigente,v);P.proponente.dirigente=v;return 'Nome do dirigente corrigido.'}
+    logIt('Nome do dirigente',P.proponente.dirigente,v,true);P.proponente.dirigente=v;return 'Nome do dirigente corrigido.'}
   if(kind==='cnpj'){const inputs=[...document.querySelectorAll('[data-k]')];let ok=true,ch=0;
     inputs.forEach(inp=>{const k=+inp.dataset.k,old=inp.dataset.old,nv=cnpjFmt(inp.value);if(nv===old)return;if(!cnpjOk(nv)){ok=false;$('v-cnpj'+k).textContent='CNPJ inválido. Confira os dígitos.';inp.setAttribute('aria-invalid','true')}});
     if(!ok){say('Há CNPJ inválido.');return false}
     inputs.forEach(inp=>{const k=+inp.dataset.k,old=inp.dataset.old,nv=cnpjFmt(inp.value);if(nv===old)return;const emp=state.probs[k].empresa;
-      I.forEach(i=>i.cot.forEach(c=>{if(c.empresa===emp&&c.cnpj===old){c.cnpj=nv;c.cnpj_ok=true}}));logIt('CNPJ de '+emp+' (itens '+state.probs[k].itens.join(', ')+')',old,nv);ch++});
+      I.forEach(i=>i.cot.forEach(c=>{if(c.empresa===emp&&c.cnpj===old){c.cnpj=nv;c.cnpj_ok=true}}));logIt('CNPJ de '+emp+' (itens '+state.probs[k].itens.join(', ')+')',old,nv,true);ch++});
     if(!ch){say('Nenhum CNPJ foi alterado.');return false}return ch+' CNPJ corrigido(s).'}
-  if(kind==='ticket16'){const c=$('f-cargo').value,de=D.ticket_rotulos['16'];D.cargos.forEach(x=>{x.tickets=x.tickets.filter(t=>t!==16)});D.cargos.find(x=>x.cargo===c).tickets.push(16);D.ticket_rotulos['16']=c;logIt('Ticket do item 16 – função',de,c);return 'Ticket ligado a '+c+'.'}
-  if(kind==='dias14'){const v=parseInt($('f-dias').value,10);if(!(v>0&&v<=366)){say('Digite um número de dias entre 1 e 366.');$('f-dias').focus();return false}byN(14).beneficio_dias=v;logIt('Item 14 – dias do benefício','N/A',v);return 'Dias do benefício informados.'}
-  if(kind==='t18'){const c=moneyToCents($('f-t18').value);if(!c||c<=0){say('Digite um valor maior que zero.');$('f-t18').focus();return false}const it=byN(18),de=it.un;if(c===de){say('O valor não mudou.');return false}it.un=c;it.tot=c*it.total_un;logIt('Item 18 – ticket unitário',R(de),R(c));return 'Valor do item 18 alterado. O total do orçamento foi recalculado.'}
-  if(kind==='bolsa'){const v=$('f-bolsa').value.trim();if(!v){say('A descrição não pode ficar vazia.');return false}if(v===D.extra.bolsa){say('O texto não mudou.');return false}logIt('Material do item 26 – descrição',D.extra.bolsa,v);D.extra.bolsa=v;return 'Descrição do material alterada.'}
+  if(kind==='ticket16'){const c=$('f-cargo').value,de=D.ticket_rotulos['16'];D.cargos.forEach(x=>{x.tickets=x.tickets.filter(t=>t!==16)});D.cargos.find(x=>x.cargo===c).tickets.push(16);D.ticket_rotulos['16']=c;logIt('Ticket do item 16 – função',de,c,true);return 'Ticket ligado a '+c+'.'}
+  if(kind==='dias14'){const v=parseInt($('f-dias').value,10);if(!(v>0&&v<=366)){say('Digite um número de dias entre 1 e 366.');$('f-dias').focus();return false}byN(14).beneficio_dias=v;logIt('Item 14 – dias do benefício','N/A',v,true);return 'Dias do benefício informados.'}
+  if(kind==='t18'){const c=moneyToCents($('f-t18').value);if(!c||c<=0){say('Digite um valor maior que zero.');$('f-t18').focus();return false}const it=byN(18),de=it.un;if(c===de){say('O valor não mudou.');return false}it.un=c;it.tot=c*it.total_un;logIt('Item 18 – ticket unitário',R(de),R(c),true);return 'Valor do item 18 alterado. O total do orçamento foi recalculado.'}
+  if(kind==='bolsa'){const v=$('f-bolsa').value.trim();if(!v){say('A descrição não pode ficar vazia.');return false}if(v===D.extra.bolsa){say('O texto não mudou.');return false}logIt('Material do item 26 – descrição',D.extra.bolsa,v,true);D.extra.bolsa=v;return 'Descrição do material alterada.'}
   return false;
 }
 
+/* ---------- campos editáveis ---------- */
+const getp=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setp(o,p,v){const ks=p.split('.');const last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v}
+const mfmt=c=>(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function disp(v,t){
+  if(v==null)return '';
+  if(t==='m')return mfmt(v);
+  if(t==='h')return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
+  if(t==='c')return (v||[]).join(', ');
+  return String(v);
+}
+function parseVal(el){
+  const t=el.dataset.t;if(t==='b')return el.checked;
+  const v=el.value.trim();
+  if(t==='s'||t==='sel'||t==='ta')return v;
+  if(t==='i'){const d=v.replace(/\./g,'');return /^\d+$/.test(d)?parseInt(d,10):undefined}
+  if(t==='m'){const c=moneyToCents(v);return c==null||c<0?undefined:c}
+  if(t==='c')return v?v.split(/\s*,\s*/).filter(Boolean):[];
+  if(t==='h'){const m=v.match(/^(\d{1,2}):(\d{2})$/);return m&&+m[2]<60?+m[1]*60+ +m[2]:undefined}
+  if(t==='x'){return digits(v).length===14?cnpjFmt(v):(v===''?'':undefined)}
+  return v;
+}
+let uid=0;
+const fid=()=> 'e'+(++uid);
+const attrs=(p,t,l)=>'data-p="'+H(p)+'" data-t="'+t+'" data-l="'+H(l)+'"';
+const inp=(p,t,l,cls)=>'<input type="text" class="ed '+(cls||'')+'" '+attrs(p,t,l)+' value="'+H(disp(getp(D,p),t))+'" aria-label="'+H(l)+'" autocomplete="off"'+(t==='i'?' inputmode="numeric"':t==='m'?' inputmode="decimal"':'')+'>';
+const sele=(p,l,opts,cls)=>'<select class="ed '+(cls||'')+'" '+attrs(p,'sel',l)+' aria-label="'+H(l)+'">'+opts.map(o=>'<option'+(o===getp(D,p)?' selected':'')+'>'+H(o)+'</option>').join('')+'</select>';
+const chkb=(p,l)=>'<input type="checkbox" class="edc" '+attrs(p,'b',l)+(getp(D,p)?' checked':'')+' aria-label="'+H(l)+'">';
+const fld=(p,t,l)=>{const id=fid();return '<div><dt><label for="'+id+'">'+l+'</label></dt><dd>'+inp(p,t,l).replace('<input ','<input id="'+id+'" ')+'</dd></div>'};
+const fldTa=(p,l)=>{const id=fid();return '<div class="wide"><dt><label for="'+id+'">'+l+'</label></dt><dd><textarea id="'+id+'" class="ed" rows="3" '+attrs(p,'ta',l)+'>'+H(getp(D,p)||'')+'</textarea></dd></div>'};
+const fldSel=(p,l,opts)=>{const id=fid();return '<div><dt><label for="'+id+'">'+l+'</label></dt><dd>'+sele(p,l,opts).replace('<select ','<select id="'+id+'" ')+'</dd></div>'};
+const fldChk=(p,l)=>'<div><dt>'+l+'</dt><dd><label class="inl">'+chkb(p,l)+' Marcado</label></dd></div>';
+const kvE=a=>'<dl class="kv">'+a.join('')+'</dl>';
+const delBtn=(k,i,l)=>'<button class="btn auto sm" data-del="'+k+':'+i+'" aria-label="Remover '+H(l)+'">Remover</button>';
+const addBtn=(k,l)=>'<button class="btn auto sm" data-add="'+k+'">'+l+'</button>';
+const TIPOS=['Coordenador Geral','Professor','Monitor','Outro','Administrativo'];
+
 /* ---------- desenho ---------- */
-const kv=a=>'<dl class="kv">'+a.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+H(x[1])+'</dd></div>').join('')+'</dl>';
 function alertLi(a){
   const aberto=state.open===a.id;
   const acts=a.accepted?'<button class="btn auto sm" data-undo-accept="'+a.id+'">Desfazer</button>':
     (a.fix?'<button class="btn primary auto sm" data-fix="'+a.id+'" aria-expanded="'+aberto+'">Corrigir</button>':'')+'<button class="btn auto sm" data-accept="'+a.id+'">Manter como está</button>';
   return '<li><span class="pill '+(a.accepted?'muted':'warn')+'">'+(a.accepted?'Mantido':'Alerta')+'</span><div style="flex:1"><b>'+H(a.t)+'</b><br><span class="tag">'+H(a.d)+'</span><div class="acts" style="margin-top:8px">'+acts+'</div>'+(aberto&&!a.accepted?fixForm(a):'')+'</div></li>';
 }
-function render(){
-  const C=compute(),{erros,alertas,oks}=C;
-  const pend=alertas.filter(a=>!a.accepted);
+let C=null;
+function rTop(){
+  C=compute();const {erros,alertas}=C;const pend=alertas.filter(a=>!a.accepted);
   $('sub').textContent='Proposta '+P.numero+' · '+P.proponente.nome+' · '+P.nome;
   $('kpis').innerHTML=[['Repasse',R(P.repasse)],['Itens do orçamento',N(I.length)],['Núcleos · turmas',D.nucleos.length+' · '+C.turmasQtd],['Conferências',erros.length+' erros · '+pend.length+' alertas']].map(k=>'<div class="kpi"><small>'+k[0]+'</small><b>'+k[1]+'</b></div>').join('');
   $('t-conf').textContent='Conferências ('+(erros.length+pend.length)+')';
-  const li=(cls,lab,x)=>'<li><span class="pill '+cls+'">'+lab+'</span><div><b>'+H(x.t)+'</b><br><span class="tag">'+H(x.d)+'</span></div></li>';
-  $('p-conf').innerHTML='<div class="box"><h2>Erros (bloqueiam a confirmação)</h2>'+(erros.length?'<ul class="lista">'+erros.map(x=>li('danger','Erro',x)).join('')+'</ul>':'<p class="pill ok">Nenhum erro</p>')+'</div>'+
-   '<div class="box"><h2 id="h-alertas" tabindex="-1">Alertas (você decide)</h2><p class="sub">Para cada alerta, “Corrigir” altera o dado antes de gravar (o valor original fica no registro de auditoria) e “Manter como está” grava o dado como veio.</p>'+(alertas.length?'<ul class="lista">'+alertas.map(alertLi).join('')+'</ul>':'<p class="pill ok">Nenhum alerta</p>')+'</div>'+
-   (state.log.length?'<div class="box"><h2>Correções feitas nesta revisão</h2><div class="scroll"><table><thead><tr><th>Campo</th><th>Antes</th><th>Depois</th><th>Hora</th><th></th></tr></thead><tbody>'+state.log.map(l=>'<tr><td>'+H(l.campo)+'</td><td>'+H(String(l.de).slice(0,90))+'</td><td>'+H(String(l.para).slice(0,90))+'</td><td>'+l.quando+'</td><td></td></tr>').join('')+'</tbody></table></div><p class="tag">Ao confirmar, cada correção é gravada na auditoria com quem fez, quando, o valor antigo e o novo.</p></div>':'')+
-   '<div class="box"><h2>Conferido e correto</h2><ul class="lista">'+oks.map(x=>li('ok','OK',x)).join('')+'</ul></div>';
-  const op=D.opcoes;
-  $('p-proj').innerHTML=
-  '<div class="box"><h2>Proponente</h2>'+kv([['CNPJ',P.proponente.cnpj],['Nome',P.proponente.nome],['Dirigente',P.proponente.dirigente],['Telefone',P.proponente.tel],['E-mail',P.proponente.email]])+'</div>'+
-  '<div class="box"><h2>Dados da proposta</h2>'+kv([['Número',P.numero],['Tipo de parceria',P.tipo_parceria],['Emenda parlamentar',P.emenda],['GND3 – material de consumo',R(P.gnd3)],['GND4 – material permanente',R(P.gnd4)],['Valor total de repasse',R(P.repasse)],['Dimensão',P.dimensoes.join(', ')],['Data da planilha',P.planilha.data]])+'</div>'+
-  '<div class="box"><h2>Responsável pela elaboração</h2>'+kv([['Nome',P.elaborador.nome],['Cargo',P.elaborador.cargo],['E-mail',P.elaborador.email],['Telefone',P.elaborador.tel]])+'</div>'+
-  '<div class="box"><h2>Objeto e público</h2>'+kv([['Nome do projeto',P.nome],['Objeto',P.objeto],['Público-alvo',P.publico_alvo.join(', ')],['Público direto',N(P.publico_direto)],['Público indireto',N(P.publico_indireto)],['Faixa etária',P.idade[0]+' a '+P.idade[1]+' anos'],['Estruturação',P.meses.est+' meses'],['Execução',P.meses.exe+' meses'],['Vigência total',P.meses.tot+' meses'],['Espaços',P.espacos],['Frequência mínima',P.freq_min+'%']])+'</div>'+
-  '<div class="box"><h2>Localidades</h2><div class="scroll"><table><thead><tr><th>UF</th><th>Cidade</th><th class="num">IDH</th><th class="num">Habitantes</th><th class="num">Núcleos</th></tr></thead><tbody>'+D.localidades.map(l=>'<tr><td>'+l[0]+'</td><td>'+l[1]+'</td><td class="num">'+l[2]+' ('+l[3]+')</td><td class="num">'+N(l[4])+' ('+l[5]+')</td><td class="num">'+l[6]+'</td></tr>').join('')+'</tbody></table></div></div>'+
-  '<div class="box"><h2>Modalidades</h2><div class="scroll"><table><thead><tr><th>Modalidade</th><th class="num">Vagas</th></tr></thead><tbody>'+D.modalidades.map(m=>'<tr><td>'+m[0]+'</td><td class="num">'+N(m[1])+'</td></tr>').join('')+'<tr><th>Total</th><th class="num">'+N(sum(D.modalidades.map(m=>m[1])))+'</th></tr></tbody></table></div></div>'+
-  '<div class="box"><h2>Núcleos e turmas</h2><div class="scroll"><table><thead><tr><th>Núcleo</th><th>Localidade</th><th>Modalidade</th><th>Dias</th><th class="num">Beneficiários</th><th class="num">Turmas</th><th class="num">Aulas/sem.</th><th class="num">Subtotal</th></tr></thead><tbody>'+D.turmas.map((t,k)=>{const h=hTurma(t);return '<tr><td>'+t[0]+'</td><td>'+D.nucleos[k][1]+'</td><td>'+t[1]+'</td><td>'+t[2]+'</td><td class="num">'+t[3]+'</td><td class="num">'+t[4]+'</td><td class="num">'+t[5]+' × 2:00</td><td class="num">'+Math.floor(h/60)+':'+String(h%60).padStart(2,'0')+'</td></tr>'}).join('')+'<tr><th colspan="7">Total de carga horária</th><th class="num">'+Math.floor(C.subtot/60)+':00 h/sem</th></tr></tbody></table></div></div>'+
-  '<div class="box"><h2>Eventos</h2>'+D.eventos.map(e=>'<p>'+(e.marcado?'<span class="pill ok">Marcado</span> ':'<span class="pill muted">Não marcado</span> ')+'<b>'+e.tipo+'</b>'+(e.marcado?' · '+e.realizacao+' · '+e.origem+' · total '+e.total:'')+'</p>').join('')+'</div>'+
-  '<div class="box"><h2>Opções marcadas no formulário</h2>'+Object.entries(op).map(([g,a])=>'<h3>'+g+'</h3><div class="chips">'+a.map(o=>'<span class="chip '+(o[1]?'on':'off')+'">'+(o[1]?'✓ ':'')+H(o[0])+'</span>').join('')+'</div>').join('')+'</div>';
-  finTab(C);
-  const rhRows=D.cargos.map(c=>{const it=c.itens.map(byN),tk=c.tickets.map(byN);const rem=it[0].tot,enc=it[1].tot,tic=sum(tk.map(x=>x.tot));return {c,rem,enc,tic,tot:rem+enc+tic}});
-  $('p-rh').innerHTML='<div class="box"><h2>Quadro de cargos</h2><p class="sub">Só o quadro previsto na proposta. Pessoas reais entram depois.</p><div class="scroll"><table><thead><tr><th>Cargo</th><th>Tipo</th><th class="num">Carga</th><th class="num">Qtd</th><th class="num">Meses</th><th class="num">Remuneração</th><th class="num">Encargos</th><th class="num">Ticket</th><th class="num">Total</th></tr></thead><tbody>'+rhRows.map(r=>'<tr><td><b>'+r.c.cargo+'</b><br><span class="tag">Itens '+r.c.itens.join(' e ')+(r.c.tickets.length?' · ticket '+r.c.tickets.join(', '):'')+'</span></td><td>'+r.c.tipo+'</td><td class="num">'+r.c.carga+' h/sem</td><td class="num">'+r.c.qtd+'</td><td class="num">'+r.c.meses+'</td><td class="num">'+R(r.rem)+'</td><td class="num">'+R(r.enc)+'</td><td class="num">'+R(r.tic)+'</td><td class="num">'+R(r.tot)+'</td></tr>').join('')+'<tr><th>Total</th><th></th><th></th><th class="num">'+C.cargosQtd+'</th><th></th><th class="num">'+R(sum(rhRows.map(r=>r.rem)))+'</th><th class="num">'+R(sum(rhRows.map(r=>r.enc)))+'</th><th class="num">'+R(sum(rhRows.map(r=>r.tic)))+'</th><th class="num">'+R(sum(rhRows.map(r=>r.tot)))+'</th></tr></tbody></table></div></div>'+
-  '<div class="box"><h2>Tickets de transporte</h2><div class="scroll"><table><thead><tr><th>Item</th><th>Função na planilha</th><th class="num">Valor unitário</th><th class="num">Multiplicador</th><th class="num">Total</th></tr></thead><tbody>'+[15,16,17,18].map(n=>{const i=byN(n);return '<tr><td>'+n+'</td><td>'+H(D.ticket_rotulos[n])+'</td><td class="num">'+R(i.un)+'</td><td class="num">'+N(i.total_un)+'</td><td class="num">'+R(i.tot)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  const n=state.log.filter(l=>l.u).length;
+  $('nchg').textContent=n?n+(n===1?' alteração':' alterações')+' nesta revisão':'Nenhuma alteração ainda';
+  $('undo').disabled=!state.undo.length;
   $('conf').disabled=!($('ok').checked&&erros.length===0);
 }
-function finTab(C){
-  const tot=sum(I.map(i=>i.tot)),gr={};I.forEach(i=>{const g=grp(i.tipo);(gr[g]=gr[g]||{n:0,t:0});gr[g].n++;gr[g].t+=i.tot});
-  const rows=I.filter(i=>state.filtro==='Todos'||grp(i.tipo)===state.filtro);
-  const bad=i=>i.cot.some(c=>!c.cnpj_ok);
-  $('p-fin').innerHTML='<div class="box"><h2>Resumo por grupo</h2><div class="scroll"><table><thead><tr><th>Grupo</th><th class="num">Itens</th><th class="num">Total</th><th class="num">% do repasse</th></tr></thead><tbody>'+Object.entries(gr).map(([g,v])=>'<tr><td>'+g+'</td><td class="num">'+v.n+'</td><td class="num">'+R(v.t)+'</td><td class="num">'+(v.t/P.repasse*100).toFixed(1).replace('.',',')+'%</td></tr>').join('')+'<tr><th>Total</th><th class="num">'+I.length+'</th><th class="num">'+R(tot)+'</th><th class="num">100%</th></tr><tr><td>Repasse</td><td></td><td class="num">'+R(P.repasse)+'</td><td></td></tr><tr><td>Diferença</td><td></td><td class="num">'+R(P.repasse-tot)+'</td><td></td></tr></tbody></table></div></div>'+
-  '<div class="box"><h2>Itens do orçamento</h2><div class="filters" role="group" aria-label="Filtrar por grupo">'+['Todos'].concat(Object.keys(gr)).map(g=>'<button class="btn auto sm" data-g="'+g+'" aria-pressed="'+(g===state.filtro)+'">'+g+'</button>').join('')+'</div>'+
-  '<div class="scroll"><table><thead><tr><th>Nº</th><th>Item</th><th class="num">Qtd × período</th><th class="num">Unitário</th><th class="num">Total</th><th>Cotações</th></tr></thead><tbody>'+rows.map(i=>'<tr class="'+(bad(i)?'flag':'')+'"><td>'+i.n+'</td><td>'+H(i.item)+'<br><span class="tag">'+H(i.tipo)+'</span></td><td class="num">'+N(i.total_un)+' <span class="tag">'+H(i.unid&&i.periodo==='—'?i.unid:(i.periodo!=='—'?i.qtd+' × '+i.periodo:''))+'</span></td><td class="num">'+R(i.un)+'</td><td class="num">'+R(i.tot)+'</td><td>'+(i.cot.length?'<details><summary>'+i.cot.length+' cotações'+(bad(i)?' · CNPJ a conferir':'')+'</summary>'+i.cot.map(c=>'<div style="margin:6px 0"><b>'+H(c.empresa)+'</b><br><span class="tag">'+c.cnpj+(c.cnpj_ok?'':' · inválido')+' · '+R(c.un)+' / '+R(c.tot)+(c.tot===i.tot?' · escolhida':'')+'</span></div>').join('')+'</details>':'<span class="tag">Preço de referência (catálogo)</span>')+'</td></tr>').join('')+'</tbody></table></div></div>';
+function rConf(){
+  const {erros,alertas,oks}=C;
+  const li=(cls,lab,x)=>'<li><span class="pill '+cls+'">'+lab+'</span><div><b>'+H(x.t)+'</b><br><span class="tag">'+H(x.d)+'</span></div></li>';
+  $('p-conf').innerHTML='<div class="box"><h2>Erros (bloqueiam a confirmação)</h2>'+(erros.length?'<ul class="lista">'+erros.map(x=>li('danger','Erro',x)).join('')+'</ul>':'<p class="pill ok">Nenhum erro</p>')+'</div>'+
+   '<div class="box"><h2 id="h-alertas" tabindex="-1">Alertas (você decide)</h2><p class="sub">Para cada alerta, “Corrigir” altera o dado antes de gravar (o valor original fica no registro de auditoria) e “Manter como está” grava o dado como veio. Todos os campos das abas Projeto, Financeiro e RH também podem ser editados direto.</p>'+(alertas.length?'<ul class="lista">'+alertas.map(alertLi).join('')+'</ul>':'<p class="pill ok">Nenhum alerta</p>')+'</div>'+
+   (state.log.length?'<div class="box"><h2>Alterações desta revisão</h2><div class="scroll"><table><thead><tr><th>Campo</th><th>Antes</th><th>Depois</th><th>Hora</th></tr></thead><tbody>'+state.log.slice().reverse().map(l=>'<tr><td>'+H(l.campo)+'</td><td>'+H(String(l.de).slice(0,90))+'</td><td>'+H(String(l.para).slice(0,90))+'</td><td>'+l.quando+'</td></tr>').join('')+'</tbody></table></div><p class="tag">Ao confirmar, cada alteração é gravada na auditoria com quem fez, quando, o valor antigo e o novo.</p></div>':'')+
+   '<div class="box"><h2>Conferido e correto</h2><ul class="lista">'+oks.map(x=>li('ok','OK',x)).join('')+'</ul></div>';
 }
-
+function rProj(){
+  const PP='proposta.';
+  const loc='<div class="scroll"><table><thead><tr><th>UF</th><th>Cidade</th><th>IDH</th><th>Ano IDH</th><th>Habitantes</th><th>Ano pop.</th><th>Núcleos</th><th></th></tr></thead><tbody>'+D.localidades.map((l,i)=>'<tr>'+[0,1,2].map(k=>'<td>'+inp('localidades.'+i+'.'+k,'s','Localidade '+(i+1)+' – '+['UF','cidade','IDH'][k])+'</td>').join('')+[3,4,5,6].map(k=>'<td>'+inp('localidades.'+i+'.'+k,'i','Localidade '+(i+1)+' – '+['','','','ano do IDH','habitantes','ano da população','núcleos'][k],'num')+'</td>').join('')+'<td>'+delBtn('localidades',i,'localidade '+(i+1))+'</td></tr>').join('')+'</tbody></table></div><div class="acts">'+addBtn('localidades','Adicionar localidade')+'</div>';
+  const mod='<div class="scroll"><table><thead><tr><th>Modalidade</th><th class="num">Vagas</th><th></th></tr></thead><tbody>'+D.modalidades.map((m,i)=>'<tr><td>'+inp('modalidades.'+i+'.0','s','Modalidade '+(i+1)+' – nome')+'</td><td>'+inp('modalidades.'+i+'.1','i','Modalidade '+(i+1)+' – vagas','num')+'</td><td>'+delBtn('modalidades',i,'modalidade '+(i+1))+'</td></tr>').join('')+'<tr><th>Total</th><th class="num" id="tot-vagas"></th><th></th></tr></tbody></table></div><div class="acts">'+addBtn('modalidades','Adicionar modalidade')+'</div>';
+  const nuc='<h3>Cadastro de núcleos (3.11)</h3><div class="scroll"><table><thead><tr><th>ID</th><th>Localidade</th><th>Turmas</th><th></th></tr></thead><tbody>'+D.nucleos.map((n,i)=>'<tr><td>'+inp('nucleos.'+i+'.0','i','Núcleo '+(i+1)+' – ID','num')+'</td><td>'+inp('nucleos.'+i+'.1','s','Núcleo '+(i+1)+' – localidade')+'</td><td>'+inp('nucleos.'+i+'.2','i','Núcleo '+(i+1)+' – quantidade de turmas','num')+'</td><td>'+delBtn('nucleos',i,'núcleo '+(i+1))+'</td></tr>').join('')+'</tbody></table></div><div class="acts">'+addBtn('nucleos','Adicionar núcleo')+'</div>';
+  const mods=D.modalidades.map(m=>m[0]);
+  const tur='<h3>Cadastro de turmas (3.12)</h3><div class="scroll"><table><thead><tr><th>Núcleo</th><th>Modalidade</th><th>Dias</th><th>Benef.</th><th>Turmas</th><th>Aulas/sem.</th><th>Carga (h:mm)</th><th class="num">Subtotal</th><th></th></tr></thead><tbody>'+D.turmas.map((t,i)=>{const L='Turma '+(i+1)+' – ';return '<tr><td>'+inp('turmas.'+i+'.0','i',L+'núcleo','num')+'</td><td>'+sele('turmas.'+i+'.1',L+'modalidade',mods.includes(t[1])?mods:mods.concat(t[1]))+'</td><td>'+inp('turmas.'+i+'.2','s',L+'dias da semana')+'</td><td>'+inp('turmas.'+i+'.3','i',L+'beneficiários','num')+'</td><td>'+inp('turmas.'+i+'.4','i',L+'turmas','num')+'</td><td>'+inp('turmas.'+i+'.5','i',L+'aulas por semana','num')+'</td><td>'+inp('turmas.'+i+'.6','h',L+'carga horária por aula','num')+'</td><td class="num" id="st-'+i+'"></td><td>'+delBtn('turmas',i,'turma '+(i+1))+'</td></tr>'}).join('')+'<tr><th colspan="6">Total calculado</th><th></th><th class="num" id="st-total"></th><th></th></tr></tbody></table></div><div class="acts">'+addBtn('turmas','Adicionar turma')+'</div><dl class="kv" style="margin-top:12px">'+fld('carga_total_min','h','Total de carga horária informado no formulário (h:mm por semana)')+'</dl>';
+  const ev='<div class="scroll"><table><thead><tr><th>Evento</th><th>Marcado</th><th>Realização</th><th>Origem dos recursos</th><th>Total</th></tr></thead><tbody>'+D.eventos.map((e,i)=>'<tr><td><b>'+H(e.tipo)+'</b></td><td>'+chkb('eventos.'+i+'.marcado',e.tipo+' – marcado')+'</td><td>'+inp('eventos.'+i+'.realizacao','s',e.tipo+' – realização')+'</td><td>'+inp('eventos.'+i+'.origem','s',e.tipo+' – origem dos recursos')+'</td><td>'+inp('eventos.'+i+'.total','i',e.tipo+' – total','num')+'</td></tr>').join('')+'</tbody></table></div>';
+  const opc=Object.entries(D.opcoes).map(([g,a])=>'<h3>'+H(g)+'</h3><div class="chips">'+a.map((o,k)=>'<label class="chip '+(o[1]?'on':'off2')+'"><input type="checkbox" class="edc" '+attrs('opcoes.'+g+'.'+k+'.1','b',g+' – '+o[0])+(o[1]?' checked':'')+'> '+H(o[0])+'</label>').join('')+'</div>').join('');
+  $('p-proj').innerHTML=
+  '<p class="sub">Todos os campos podem ser editados. Cada alteração é registrada com o valor original e pode ser desfeita no rodapé.</p>'+
+  '<div class="box"><h2>Proponente</h2>'+kvE([fld(PP+'proponente.cnpj','s','CNPJ'),fld(PP+'proponente.nome','s','Nome'),fld(PP+'proponente.dirigente','s','Dirigente'),fld(PP+'proponente.tel','s','Telefone'),fld(PP+'proponente.email','s','E-mail')])+'</div>'+
+  '<div class="box"><h2>Dados da proposta</h2>'+kvE([fld(PP+'numero','s','Número da proposta'),fldSel(PP+'tipo_parceria','Tipo de parceria',['Convênio','Termo de Fomento']),fld(PP+'emenda','s','Emenda parlamentar'),fld(PP+'gnd3','m','GND3 – material de consumo (R$)'),fldChk(PP+'gnd3_marcado','GND3 marcado'),fld(PP+'gnd4','m','GND4 – material permanente (R$)'),fldChk(PP+'gnd4_marcado','GND4 marcado'),fld(PP+'repasse','m','Valor total de repasse (R$)'),fld(PP+'dimensoes','c','Dimensão (separe por vírgula)'),fld(PP+'planilha.data','s','Data da planilha'),fld(PP+'planilha.total','m','Planilha – total (R$)'),fld(PP+'planilha.emenda','m','Planilha – valor da emenda (R$)'),fld(PP+'planilha.gasto','m','Planilha – total gasto (R$)'),fld(PP+'planilha.sobra','m','Planilha – sobra (R$)')])+'</div>'+
+  '<div class="box"><h2>Responsável pela elaboração</h2>'+kvE([fld(PP+'elaborador.nome','s','Nome'),fld(PP+'elaborador.cargo','s','Cargo'),fld(PP+'elaborador.email','s','E-mail'),fld(PP+'elaborador.tel','s','Telefone')])+'</div>'+
+  '<div class="box"><h2>Objeto e público</h2>'+kvE([fld(PP+'nome','s','Nome do projeto'),fldTa(PP+'objeto','Objeto'),fld(PP+'publico_alvo','c','Público-alvo (separe por vírgula)'),fld(PP+'nucleos_declarados','i','Número de núcleos (2.3)'),fld(PP+'publico_direto','i','Público direto'),fld(PP+'publico_indireto','i','Público indireto'),fld(PP+'idade.0','i','Idade mínima'),fld(PP+'idade.1','i','Idade máxima'),fld(PP+'meses.est','i','Estruturação (meses)'),fld(PP+'meses.exe','i','Execução (meses)'),fld(PP+'meses.tot','i','Vigência total (meses)'),fld(PP+'espacos','s','Espaços'),fld(PP+'freq_min','i','Frequência mínima (%)')])+'</div>'+
+  '<div class="box"><h2>Localidades</h2>'+loc+'</div><div class="box"><h2>Modalidades</h2>'+mod+'</div><div class="box"><h2>Núcleos e turmas</h2>'+nuc+tur+'</div>'+
+  '<div class="box"><h2>Eventos</h2>'+ev+'</div><div class="box"><h2>Opções marcadas no formulário</h2>'+opc+'</div>';
+}
+function finSum(){
+  const tot=sum(I.map(i=>i.tot)),gr={};I.forEach(i=>{const g=grp(i.tipo);(gr[g]=gr[g]||{n:0,t:0});gr[g].n++;gr[g].t+=i.tot});
+  $('fin-sum').innerHTML='<div class="scroll"><table><thead><tr><th>Grupo</th><th class="num">Itens</th><th class="num">Total</th><th class="num">% do repasse</th></tr></thead><tbody>'+Object.entries(gr).map(([g,v])=>'<tr><td>'+g+'</td><td class="num">'+v.n+'</td><td class="num">'+R(v.t)+'</td><td class="num">'+(v.t/P.repasse*100).toFixed(1).replace('.',',')+'%</td></tr>').join('')+'<tr><th>Total</th><th class="num">'+I.length+'</th><th class="num">'+R(tot)+'</th><th class="num">100%</th></tr><tr><td>Repasse</td><td></td><td class="num">'+R(P.repasse)+'</td><td></td></tr><tr><td>Diferença</td><td></td><td class="num">'+R(P.repasse-tot)+'</td><td></td></tr></tbody></table></div>';
+}
+function rFin(){
+  const gr=[...new Set(I.map(i=>grp(i.tipo)))];
+  if(state.filtro!=='Todos'&&!gr.includes(state.filtro))state.filtro='Todos';
+  const rows=I.map((it,x)=>({it,x})).filter(r=>state.filtro==='Todos'||grp(r.it.tipo)===state.filtro);
+  const bad=i=>i.cot.some(c=>!c.cnpj_ok);
+  $('p-fin').innerHTML='<p class="sub">Todos os campos podem ser editados. Ao mudar valor unitário ou quantidade total de um item, o total do item é recalculado.</p><div class="box"><h2>Resumo por grupo</h2><div id="fin-sum"></div></div>'+
+  '<div class="box"><h2>Itens do orçamento</h2><div class="filters" role="group" aria-label="Filtrar por grupo">'+['Todos'].concat(gr).map(g=>'<button class="btn auto sm" data-g="'+g+'" aria-pressed="'+(g===state.filtro)+'">'+g+'</button>').join('')+'</div>'+
+  '<div class="scroll"><table class="itens"><thead><tr><th>Nº</th><th>Item e tipo</th><th>Quantidade</th><th>Unitário (R$)</th><th>Total (R$)</th><th>Cotações e textos</th></tr></thead><tbody>'+rows.map(({it:i,x})=>{const L='Item '+i.n+' – ';return '<tr data-row="'+x+'" class="'+(bad(i)?'flag':'')+'"><td>'+i.n+'</td><td>'+inp('itens.'+x+'.item','s',L+'nome')+'<div style="margin-top:6px">'+inp('itens.'+x+'.tipo','s',L+'tipo')+'</div></td><td><div class="q">'+inp('itens.'+x+'.qtd','i',L+'quantidade','num')+inp('itens.'+x+'.unid','s',L+'unidade')+'</div><div class="q" style="margin-top:6px">'+inp('itens.'+x+'.periodo','s',L+'período')+inp('itens.'+x+'.total_un','i',L+'quantidade total','num')+'</div></td><td>'+inp('itens.'+x+'.un','m',L+'valor unitário','num')+'</td><td>'+inp('itens.'+x+'.tot','m',L+'total','num')+'</td><td>'+
+   '<details><summary>'+(i.cot.length?i.cot.length+' cotações':'Sem cotação (preço de referência)')+(bad(i)?' · CNPJ a conferir':'')+'</summary>'+i.cot.map((c,k)=>{const M=L+'cotação '+(k+1)+' – ';return '<div class="cot"><b>Cotação '+(k+1)+'</b>'+(c.tot===i.tot?' <span class="pill ok">escolhida</span>':'')+inp('itens.'+x+'.cot.'+k+'.empresa','s',M+'empresa')+'<div class="q">'+inp('itens.'+x+'.cot.'+k+'.cnpj','x',M+'CNPJ')+inp('itens.'+x+'.cot.'+k+'.un','m',M+'unitário','num')+inp('itens.'+x+'.cot.'+k+'.tot','m',M+'total','num')+'</div></div>'}).join('')+
+   '<div class="cot"><label class="lbl" for="mem'+x+'">Memória de cálculo</label><textarea id="mem'+x+'" class="ed" rows="2" '+attrs('itens.'+x+'.memoria','ta',L+'memória de cálculo')+'>'+H(i.memoria||'')+'</textarea><label class="lbl" for="fr'+x+'">Frequência</label>'+inp('itens.'+x+'.freq','s',L+'frequência').replace('<input ','<input id="fr'+x+'" ')+'</div></details></td></tr>'}).join('')+'</tbody></table></div></div>';
+  finSum();
+}
+function rhSum(){
+  const rhRows=D.cargos.map(c=>{const it=c.itens.map(byN),tk=c.tickets.map(byN);const rem=it[0]?it[0].tot:0,enc=it[1]?it[1].tot:0,tic=sum(tk.map(x=>x.tot));return {c,rem,enc,tic,tot:rem+enc+tic}});
+  $('rh-sum').innerHTML='<div class="scroll"><table><thead><tr><th>Cargo</th><th>Itens da planilha</th><th class="num">Remuneração</th><th class="num">Encargos</th><th class="num">Ticket</th><th class="num">Total</th></tr></thead><tbody>'+rhRows.map(r=>'<tr><td><b>'+H(r.c.cargo)+'</b></td><td class="tag">Itens '+r.c.itens.join(' e ')+(r.c.tickets.length?' · ticket '+r.c.tickets.join(', '):'')+'</td><td class="num">'+R(r.rem)+'</td><td class="num">'+R(r.enc)+'</td><td class="num">'+R(r.tic)+'</td><td class="num">'+R(r.tot)+'</td></tr>').join('')+'<tr><th>Total</th><th></th><th class="num">'+R(sum(rhRows.map(r=>r.rem)))+'</th><th class="num">'+R(sum(rhRows.map(r=>r.enc)))+'</th><th class="num">'+R(sum(rhRows.map(r=>r.tic)))+'</th><th class="num">'+R(sum(rhRows.map(r=>r.tot)))+'</th></tr></tbody></table></div>';
+}
+function rRH(){
+  $('p-rh').innerHTML='<p class="sub">Só o quadro previsto na proposta. Pessoas reais entram depois. Todos os campos podem ser editados.</p><div class="box"><h2>Quadro de cargos</h2><div class="scroll"><table><thead><tr><th>Cargo</th><th>Tipo</th><th>Carga (h/sem)</th><th>Quantidade</th><th>Meses</th><th></th></tr></thead><tbody>'+D.cargos.map((c,i)=>{const L='Cargo '+(i+1)+' – ';return '<tr><td>'+inp('cargos.'+i+'.cargo','s',L+'nome')+'</td><td>'+sele('cargos.'+i+'.tipo',L+'tipo',TIPOS.includes(c.tipo)?TIPOS:TIPOS.concat(c.tipo))+'</td><td>'+inp('cargos.'+i+'.carga','i',L+'carga horária semanal','num')+'</td><td>'+inp('cargos.'+i+'.qtd','i',L+'quantidade','num')+'</td><td>'+inp('cargos.'+i+'.meses','i',L+'meses','num')+'</td><td>'+delBtn('cargos',i,'cargo '+(i+1))+'</td></tr>'}).join('')+'<tr><th colspan="3">Total de profissionais</th><th class="num" id="rh-qtd"></th><th></th><th></th></tr></tbody></table></div><div class="acts">'+addBtn('cargos','Adicionar cargo')+'</div></div>'+
+  '<div class="box"><h2>Custo por cargo</h2><p class="sub">Calculado a partir dos itens do orçamento. Para mudar valores, edite os itens na aba Financeiro.</p><div id="rh-sum"></div></div>'+
+  '<div class="box"><h2>Tickets de transporte</h2><div class="scroll"><table><thead><tr><th>Item</th><th>Função na planilha</th><th>Valor unitário (R$)</th><th>Multiplicador</th><th class="num">Total</th></tr></thead><tbody>'+[15,16,17,18].map(n=>{const x=I.findIndex(i=>i.n===n),L='Ticket do item '+n+' – ';return '<tr><td>'+n+'</td><td>'+inp('ticket_rotulos.'+n,'s',L+'função')+'</td><td>'+inp('itens.'+x+'.un','m',L+'valor unitário','num')+'</td><td>'+inp('itens.'+x+'.total_un','i',L+'multiplicador','num')+'</td><td class="num" id="tk-'+n+'"></td></tr>'}).join('')+'</tbody></table></div></div>';
+  rhSum();
+}
+/* atualiza o que é calculado, sem recriar os campos (o foco não se perde) */
+function calcCells(){
+  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+  set('tot-vagas',N(sum(D.modalidades.map(m=>m[1]))));
+  D.turmas.forEach((t,i)=>set('st-'+i,disp(hTurma(t),'h')));
+  set('st-total',disp(sum(D.turmas.map(hTurma)),'h')+' h/sem');
+  set('rh-qtd',N(sum(D.cargos.map(c=>c.qtd))));
+  [15,16,17,18].forEach(n=>{const i=byN(n);if(i)set('tk-'+n,R(i.tot))});
+  if($('fin-sum'))finSum();if($('rh-sum'))rhSum();
+}
+function syncInputs(){
+  document.querySelectorAll('[data-p]').forEach(el=>{
+    if(el===document.activeElement)return;
+    const v=getp(D,el.dataset.p),t=el.dataset.t;
+    if(t==='b')el.checked=!!v;else el.value=disp(v,t==='sel'||t==='ta'?'s':t);
+    if(t==='x')el.setAttribute('aria-invalid',(!v||cnpjOk(v))?'false':'true');
+    if(el.classList.contains('edc')&&el.closest('.chip'))el.closest('.chip').className='chip '+(v?'on':'off2');
+  });
+  document.querySelectorAll('tr[data-row]').forEach(tr=>{const i=I[+tr.dataset.row];tr.classList.toggle('flag',i.cot.some(c=>!c.cnpj_ok))});
+}
+function renderAll(){rTop();rConf();rProj();rFin();rRH();calcCells();}
+function refresh(){rTop();rConf();calcCells();syncInputs();}
+function snap(){state.undo.push(JSON.stringify(D));if(state.undo.length>60)state.undo.shift()}
+function assignDeep(t,s){
+  if(Array.isArray(t)){t.length=s.length;s.forEach((v,i)=>{if(v&&typeof v==='object'&&t[i]&&typeof t[i]==='object')assignDeep(t[i],v);else t[i]=v});return}
+  Object.keys(t).forEach(k=>{if(!(k in s))delete t[k]});
+  Object.keys(s).forEach(k=>{const v=s[k];if(v&&typeof v==='object'&&t[k]&&typeof t[k]==='object'&&Array.isArray(t[k])===Array.isArray(v))assignDeep(t[k],v);else t[k]=v});
+}
+function undoLast(){
+  if(!state.undo.length)return;
+  assignDeep(D,JSON.parse(state.undo.pop()));
+  for(let k=state.log.length-1;k>=0;k--){if(state.log[k].u){state.log.splice(k,1);break}}
+  renderAll();say('Última alteração desfeita.');
+}
+const NEW={localidades:()=>['','','',2010,0,2022,0],modalidades:()=>['',0],nucleos:()=>[D.nucleos.reduce((m,n)=>Math.max(m,n[0]),0)+1,'',0],turmas:()=>[1,(D.modalidades[0]||[''])[0],'',0,1,2,120],cargos:()=>({tipo:'Outro',cargo:'Novo cargo',carga:20,qtd:1,meses:12,itens:[],tickets:[]})};
+const NAMES={localidades:'Localidade',modalidades:'Modalidade',nucleos:'Núcleo',turmas:'Turma',cargos:'Cargo'};
+function onChange(el){
+  const p=el.dataset.p,t=el.dataset.t,l=el.dataset.l,old=getp(D,p),nv=parseVal(el);
+  if(nv===undefined){el.setAttribute('aria-invalid','true');say('Valor inválido em '+l+'.');el.value=disp(old,t==='sel'||t==='ta'?'s':t);return}
+  if(JSON.stringify(nv)===JSON.stringify(old)){el.removeAttribute('aria-invalid');el.value=disp(old,t==='sel'||t==='ta'?'s':t);return}
+  snap();setp(D,p,nv);
+  const m=p.match(/^itens\.(\d+)\.(un|total_un)$/);
+  if(m){const it=I[+m[1]];it.tot=it.un*it.total_un}
+  if(t==='x'){const par=p.replace(/\.cnpj$/,'');setp(D,par+'.cnpj_ok',nv===''?false:cnpjOk(nv))}
+  logIt(l,disp(old,t==='sel'||t==='ta'?'s':t),disp(nv,t==='sel'||t==='ta'?'s':t),true);
+  refresh();say(l+' alterado.');
+}
 /* ---------- abas ---------- */
 const TABS=[['conf','Conferências'],['proj','Projeto'],['fin','Financeiro'],['rh','RH']];
 $('tabs').innerHTML=TABS.map((t,i)=>'<button role="tab" id="t-'+t[0]+'" aria-controls="p-'+t[0]+'" aria-selected="'+(i==0)+'" tabindex="'+(i==0?0:-1)+'">'+t[1]+'</button>').join('');
@@ -242,18 +352,23 @@ $('tabs').addEventListener('keydown',e=>{const k=TABS.findIndex(t=>$('t-'+t[0]).
 /* ---------- ações ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.g){state.filtro=t.dataset.g;render();document.querySelector('[data-g="'+state.filtro+'"]').focus();return}
-  if(t.dataset.fix){state.open=state.open===t.dataset.fix?null:t.dataset.fix;render();const f=document.querySelector('.fix input,.fix select,.fix textarea');if(f)f.focus();return}
-  if(t.hasAttribute('data-cancel')){state.open=null;render();$('h-alertas').focus();return}
-  if(t.dataset.save){const msg=applySave(t.dataset.save);if(msg){state.open=null;render();say(msg+' O valor original ficou no registro desta revisão.');$('h-alertas').focus()}return}
-  if(t.dataset.accept){state.accepted[t.dataset.accept]=true;if(state.open===t.dataset.accept)state.open=null;logIt('Alerta mantido: '+t.dataset.accept,'—','mantido como veio');render();say('Alerta mantido como veio.');return}
-  if(t.dataset.undoAccept){delete state.accepted[t.dataset.undoAccept];render();say('Decisão desfeita.');return}
+  if(t.dataset.g){state.filtro=t.dataset.g;rFin();calcCells();document.querySelector('[data-g="'+state.filtro+'"]').focus();return}
+  if(t.dataset.fix){state.open=state.open===t.dataset.fix?null:t.dataset.fix;rTop();rConf();const f=document.querySelector('.fix input,.fix select,.fix textarea');if(f)f.focus();return}
+
+  if(t.dataset.add){const k=t.dataset.add;snap();D[k].push(NEW[k]());logIt('Adicionado: '+NAMES[k]+' '+D[k].length,'—','linha nova',true);renderAll();say(NAMES[k]+' adicionado ao fim da lista.');return}
+  if(t.dataset.del){const [k,i]=t.dataset.del.split(':');snap();const rem=D[k].splice(+i,1)[0];logIt('Removido: '+NAMES[k]+' '+(+i+1),JSON.stringify(rem).slice(0,80),'removido',true);renderAll();say(NAMES[k]+' removido.');return}
+  if(t.hasAttribute('data-cancel')){state.open=null;rTop();rConf();$('h-alertas').focus();return}
+  if(t.dataset.save){const msg=applySave(t.dataset.save);if(msg){state.open=null;renderAll();say(msg+' O valor original ficou no registro desta revisão.');$('h-alertas').focus()}return}
+  if(t.dataset.accept){state.accepted[t.dataset.accept]=true;if(state.open===t.dataset.accept)state.open=null;logIt('Alerta mantido: '+t.dataset.accept,'—','mantido como veio');rTop();rConf();say('Alerta mantido como veio.');return}
+  if(t.dataset.undoAccept){delete state.accepted[t.dataset.undoAccept];rTop();rConf();say('Decisão desfeita.');return}
 });
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.k!==undefined){const k=i.dataset.k,nv=digits(i.value);const v=$('v-cnpj'+k);if(nv.length===14){v.textContent=cnpjOk(nv)?'CNPJ válido.':'CNPJ inválido. Confira os dígitos.';i.setAttribute('aria-invalid',cnpjOk(nv)?'false':'true')}else v.textContent=''}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.p)onChange(el)});
+$('undo').onclick=undoLast;
 $('ok').onchange=()=>{$('conf').disabled=!($('ok').checked&&compute().erros.length===0)};
 $('conf').onclick=()=>{$('state').textContent='Confirmado (demonstração)';$('state').className='pill ok';$('conf').disabled=true;$('ok').disabled=true;alert('Demonstração: aqui o sistema gravaria Projeto, Financeiro e RH numa única transação, com as correções e decisões da revisão na auditoria, e abriria o projeto.')};
 $('disc').onclick=()=>{if(confirm('Descartar esta importação? Os arquivos enviados serão apagados.'))location.href='projeto-importar.html'};
-render();
+renderAll();
 </script>
 <script src="../admin.js?v=20261114e" defer></script>
 <script src="../components.js?v=20261114e" defer></script>

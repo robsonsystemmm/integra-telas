@@ -86,3 +86,26 @@
 .imp .fix [aria-invalid=true]{border-color:var(--color-error)}
 .imp .fix .tag{margin:6px 0 0}
 .imp .fix table input[type=text]{min-width:190px}
+/* campos editáveis da revisão */
+.imp input.ed,.imp select.ed,.imp textarea.ed{width:100%;min-height:44px;font:14px var(--font);color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border-field);border-radius:var(--radius-control);padding:6px 10px}
+.imp textarea.ed{min-height:72px;resize:vertical}
+.imp input.ed.num{text-align:right;font-variant-numeric:tabular-nums}
+.imp input.ed:hover,.imp select.ed:hover,.imp textarea.ed:hover{border-color:var(--color-primary)}
+.imp [aria-invalid=true]{border-color:var(--color-error)!important;background:var(--color-error-soft)}
+.imp td input.ed{min-width:84px}
+.imp td input.ed:not(.num){min-width:150px}
+.imp dl.kv .wide{grid-column:1/-1}
+.imp dl.kv dt label{color:var(--color-text-muted);font-size:13px;font-weight:600}
+.imp label.inl{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.imp input.edc{width:22px;height:22px;accent-color:var(--color-primary);flex:none}
+.imp .chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.imp .chip.off2{color:var(--color-text-muted)}
+.imp table.itens td{min-width:0}
+.imp .q{display:flex;gap:6px}
+.imp .q input.ed{min-width:70px}
+.imp .cot{margin:8px 0;padding:8px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-bg);min-width:280px}
+.imp .cot .q{margin-top:6px}
+.imp .cot input.ed{margin-top:6px}
+.imp .cot .q input.ed{margin-top:0}
+.imp .cot .lbl{display:block;font-size:13px;font-weight:600;color:var(--color-text-muted);margin:6px 0 2px}
+@media(max-width:1023px){.imp .foot{position:static;margin-top:16px;border:1px solid var(--color-border);border-radius:var(--radius-card)}}
