@@ -77,7 +77,31 @@ Já listadas na tela `projeto-importar.html`: arquivo não é PDF/.xlsx, .xls ou
 - Campo novo no padrão: entra primeiro em `CAMPOS.md` e no script do modelo, depois no importador. Campo novo opcional não quebra arquivos antigos.
 - Todo arquivo importado fica guardado em área privada (Storage), com quem enviou e quando, junto com o registro de auditoria (5 anos).
 
-## 8. Pontos a confirmar
+## 9. Modelo de aceitação dos PDFs
+
+Para os PDFs vale um modelo próprio, equivalente ao modelo Excel: o que torna um PDF "aceito" antes de qualquer leitura.
+
+- **Documento visível:** `modelos/modelo-aceitacao-pdf.pdf` (4 páginas): resultados possíveis, regras gerais, critérios do Projeto Técnico Pedagógico e da Planilha de Custos, conferência entre os dois arquivos, exemplo da proposta 028029/2026 e a folha **Registro de aceitação** (proposta, CNPJ, arquivos, operador, conferência e assinatura). Disponível para baixar na tela Importar projeto.
+- **Regras em formato de máquina:** `modelos/aceitacao-pdf.json` (versão 1.0). É a fonte única das regras; o PDF do modelo e o verificador leem dele.
+- **Verificador de referência:** `modelos/verificar_pdf.py <projeto.pdf> <planilha.pdf>` implementa as regras (primeira etapa do importador). Resultado: ACEITO, ACEITO COM ALERTAS ou RECUSADO.
+
+| Resultado | Quando | Efeito |
+|---|---|---|
+| ACEITO | todas as verificações passam | segue para leitura e revisão |
+| ACEITO COM ALERTAS | passa nas obrigatórias; algo a olhar (ex.: emenda − gasto ≠ sobra) | segue para a revisão |
+| RECUSADO | qualquer verificação obrigatória falha | nada é lido nem gravado; mensagem por falha |
+
+**Critérios do Projeto Técnico Pedagógico:** 12 a 60 páginas; texto legível em todas (não escaneado); primeira página "PROJETO TÉCNICO PEDAGÓGICO"; campos CNPJ Proponente, Nome Proponente e Número da Proposta; as 26 seções numeradas (1.1 a 4.3); última página com a declaração de integridade; número da proposta no formato 000000/0000; CNPJ com dígitos válidos.
+
+**Critérios da Planilha de Custos:** 3 a 80 páginas; texto legível; cabeçalho com PROPOSTA, CNPJ, NOME e DATA; colunas TIPO, ITEM, QTD, TOTAL, FREQUÊNCIA, COTAÇÃO 1 e COTAÇÃO ESCOLHIDA; itens numerados em sequência sem salto nem repetição; linhas de fechamento (valor da emenda, total gasto, sobra). Alerta (não recusa) quando emenda − gasto ≠ sobra.
+
+**Entre os dois arquivos:** mesmo número de proposta e mesmo CNPJ; proposta ainda não importada.
+
+**Testado com os PDFs de exemplo:** os dois da proposta 028029/2026 são ACEITOS (19 verificações OK, 66 itens em sequência); arquivos na ordem trocada, o mesmo arquivo nos dois campos e arquivo que não é PDF são RECUSADOS, com mensagens específicas. Ainda não testado com PDFs de outras propostas: quando chegarem, validar se os critérios (especialmente o intervalo de páginas) não ficam apertados.
+
+**Manutenção:** mudou o layout do Transferegov → atualizar `aceitacao-pdf.json`, regenerar o PDF com `modelos/gerar_modelo_aceitacao.py` e subir a versão.
+
+## 10. Pontos a confirmar
 
 1. Quem pode baixar os modelos: qualquer pessoa com permissão de importação (proposta) ou todos os usuários ativos?
 2. Se a importação por Excel deve ser permitida para projetos que **não** têm PDF do Transferegov (criação "do zero" pela planilha).

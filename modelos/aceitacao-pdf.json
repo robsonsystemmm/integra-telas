@@ -1,0 +1,32 @@
+{
+  "versao": "1.0",
+  "data": "2026-12-02",
+  "limites": {"tamanho_mb": 20, "extensao": ".pdf"},
+  "projeto_tecnico": {
+    "nome": "Projeto Técnico Pedagógico",
+    "paginas": {"min": 12, "max": 60, "exemplo": 20},
+    "texto_minimo_por_pagina": 80,
+    "titulo_primeira_pagina": "PROJETO TÉCNICO PEDAGÓGICO",
+    "rotulos_obrigatorios": ["CNPJ Proponente", "Nome Proponente", "Número da Proposta"],
+    "secoes_obrigatorias": [
+      ["1.1", "DADOS DA PROPOSTA"], ["1.2", "RESPONSÁVEL PELA ELABORAÇÃO"], ["1.3", "DIMENSÃO DO PROJETO"],
+      ["1.4", "LOCALIDADE"], ["2.1", "OBJETO"], ["2.2", "OBJETIVO GERAL"], ["2.3", "OBJETIVOS ESPECÍFICOS"],
+      ["2.4", "PÚBLICO-ALVO"], ["2.5", "VIGÊNCIA DO PROJETO"], ["2.6", "NÚCLEOS POR LOCALIDADE"], ["2.7", "MODALIDADES DO PROJETO"],
+      ["3.1", "ESTRUTURAÇÃO DO PROJETO"], ["3.2", "IMPLEMENTAÇÃO"], ["3.3", "MONITORAMENTO"], ["3.4", "INSCRIÇÕES"],
+      ["3.5", "EVENTOS"], ["3.6", "RECURSOS HUMANOS"], ["3.7", "UNIFORMES"], ["3.8", "IDENTIFICAÇÃO DO PROJETO"],
+      ["3.9", "DIVULGAÇÃO DO PROJETO"], ["3.10", "MATERIAIS FORNECIDOS"], ["3.11", "CADASTRO DE NÚCLEOS"], ["3.12", "CADASTRO DE TURMAS"],
+      ["4.1", "ACOMPANHAMENTO"], ["4.2", "CONSIDERAÇÕES FINAIS"], ["4.3", "DECLARAÇÃO DE INTEGRIDADE"]
+    ],
+    "fechamento": "DECLARAÇÃO DE INTEGRIDADE"
+  },
+  "planilha_custos": {
+    "nome": "Planilha de Custos",
+    "paginas": {"min": 3, "max": 80, "exemplo": 12},
+    "cabecalho": ["PROPOSTA:", "CNPJ:", "NOME:", "DATA:"],
+    "colunas": ["TIPO", "ITEM", "QTD", "TOTAL", "FREQUÊNCIA", "COTAÇÃO 1", "COTAÇÃO ESCOLHIDA"],
+    "rodape": ["Valor total da emenda (orçamento)", "Total gasto na planilha", "Valor da sobra"],
+    "itens": "numerados em sequência (1, 2, 3…) sem repetição e sem salto"
+  },
+  "cruzamento": ["mesmo número de proposta nos dois arquivos", "mesmo CNPJ do proponente nos dois arquivos",
+                 "valor total da emenda da planilha = soma dos itens da planilha"]
+}

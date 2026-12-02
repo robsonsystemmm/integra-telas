@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../tokens.css?v=20261114e">
 <link rel="stylesheet" href="../components.css?v=20261114e">
 <link rel="stylesheet" href="../admin.css?v=20261114e">
-<link rel="stylesheet" href="../importacao.css?v=20261202h">
+<link rel="stylesheet" href="../importacao.css?v=20261202i">
 
 </head>
 <body>
@@ -94,6 +94,10 @@
 <tr><td>Conferência</td><td>Fórmulas que repetem as conferências do sistema. Tudo deve estar com OK.</td><td>Ignorada na importação</td></tr>
 <tr><td>Dicionário</td><td>Cada campo: tipo, obrigatório, onde está no PDF e onde vai no banco</td><td>Só consulta</td></tr>
 </tbody></table></div></details></section>
+<section class="box" aria-labelledby="h-ace"><h2 id="h-ace">Modelo de aceitação dos PDFs</h2>
+<p class="sub">Antes de ler qualquer dado, o sistema confere se os PDFs são os do Transferegov. O arquivo abaixo mostra todos os critérios e traz o registro de aceitação para o operador.</p>
+<div class="mod"><div><b>Modelo de aceitação dos PDFs (PDF)</b><span class="meta">modelo-aceitacao-pdf.pdf · critérios do Projeto Técnico Pedagógico e da Planilha de Custos, exemplo da proposta 028029/2026 e registro do operador</span></div><a class="btn primary auto" href="../modelos/modelo-aceitacao-pdf.pdf" download>Baixar modelo de aceitação</a></div>
+<ul class="rules"><li><b>Aceito:</b> todas as verificações passam e segue para a revisão.</li><li><b>Aceito com alertas:</b> segue para a revisão, e o operador decide e corrige.</li><li><b>Recusado:</b> alguma verificação obrigatória falhou. Nada é lido nem gravado.</li></ul></section>
 <fieldset class="fmt"><legend>Formato do envio</legend>
 <label class="inl"><input type="radio" name="fmt" value="xlsx" class="edc" checked> Planilha Excel (modelo INTEGRA)</label>
 <label class="inl"><input type="radio" name="fmt" value="pdf" class="edc"> Dois PDFs do Transferegov</label></fieldset>
@@ -122,6 +126,11 @@
 <tr><td>Aba ou coluna do modelo ausente</td><td>A aba “Orçamento” não está no arquivo. Use o modelo atual do INTEGRA sem renomear abas.</td></tr>
 <tr><td>Campo obrigatório vazio</td><td>Faltam 3 campos obrigatórios (Proposta: número, CNPJ do proponente; Orçamento: linha 12, valor unitário). Nada foi gravado.</td></tr>
 <tr><td>Valor fora do padrão</td><td>Aba Orçamento, linha 12: o valor unitário “R$ 1.810” não é um número. Digite 1810,00.</td></tr>
+<tr><td>PDF escaneado</td><td>O arquivo parece escaneado (páginas 3, 4 sem texto). Envie o PDF original gerado pelo Transferegov.</td></tr>
+<tr><td>Arquivos trocados</td><td>O campo 1 precisa do Projeto Técnico Pedagógico. A primeira página não começa com “PROJETO TÉCNICO PEDAGÓGICO”. Confira se enviou o arquivo certo.</td></tr>
+<tr><td>Seção ausente</td><td>Faltam as seções 3.10 Materiais fornecidos; 3.11 Cadastro de núcleos. O arquivo pode estar incompleto.</td></tr>
+<tr><td>Arquivo protegido ou corrompido</td><td>Não consegui abrir este arquivo (corrompido ou protegido por senha). Nada foi gravado.</td></tr>
+<tr><td>Totais da planilha não fecham (alerta)</td><td>Emenda − gasto não é igual à sobra declarada. O operador confere na revisão.</td></tr>
 <tr><td>Formato não reconhecido</td><td>Não consegui ler este arquivo no formato esperado. Nada foi gravado.</td></tr>
 </tbody></table></div>
 
