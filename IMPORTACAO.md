@@ -179,4 +179,27 @@ Depois da importação, cada item desses quatro grupos pode ser distribuído: o 
 
 **Telas**: `telas/projeto-distribuicao.html` (itens com saldo, por destino, histórico).
 
-**Pendências**: confirmar se serviços como assessoria contábil (14 meses) entram mesmo na distribuição por turma; se precisa de confirmação de recebimento pela turma; e se a distribuição aparece na prestação de contas.
+**Decisões confirmadas (2026-12-02)**: serviços (ex.: assessoria contábil, sonorização) também são distribuíveis por turma; a turma **não** confirma o recebimento (a saída registrada pelo operador basta).
+
+
+## 13. Textos longos do projeto (extraídos do PDF, editáveis na revisão)
+
+Decisão (2026-12-02): os textos longos do Projeto Técnico Pedagógico são lidos e ficam editáveis na aba Projeto da revisão, na caixa "Textos do projeto". Cada alteração segue as mesmas regras das demais (valor original no registro, desfazer).
+
+| Campo (`projeto_textos.chave`) | Seção do PDF |
+|---|---|
+| objetivo_geral | 2.2 |
+| objetivos_especificos | 2.3 (lista numerada, a partir de "Objetivos específicos") |
+| estruturacao | 3.1 |
+| implementacao | 3.2 |
+| monitoramento, estrutura_aulas, metodologia_ensino, justificativa_metodologia, detalhamento | 3.3 (separado pelos subtítulos do PDF) |
+| inscricoes | 3.4 |
+| eventos | 3.5 (introdução e descrição do evento, sem as caixas de seleção) |
+| identificacao | 3.8 (parágrafo, sem as opções) |
+| divulgacao | 3.9 (parágrafo, sem as opções) |
+| acompanhamento | 4.1 |
+| consideracoes | 4.2 |
+
+- Limpeza na leitura: remove as linhas "Estou de acordo e ciente", troca marcadores `(cid:127)` por "•" e junta quebras de linha do layout.
+- Modelo: tabela `projeto_textos` (projeto_id, chave, texto, atualizado_por, atualizado_em).
+- Conferência nova: objetivo geral e objetivos específicos precisam estar preenchidos (erro, bloqueia a confirmação).
