@@ -290,6 +290,7 @@ def leiame(wb, exemplo):
     linhas = [
      ("INTEGRA – Modelo de importação de projeto" + (" (EXEMPLO preenchido: proposta 028029/2026)" if exemplo else ""), F_TIT),
      ("Este arquivo é o padrão para importar um projeto, com Projeto, Financeiro e RH numa única planilha. O sistema também aceita os dois PDFs do Transferegov (Projeto Técnico Pedagógico + Planilha de Custos); os campos são os mesmos.", F_TX),
+     ("Versão do padrão: 1.0 (02/12/2026)", F_NOTE),
      ("", F_TX),
      ("Como usar", Font(bold=True, size=12, color=AZUL)),
      ("1. Preencha as abas na ordem: Proposta, Textos, Localidades, Modalidades, Núcleos, Turmas, Orçamento, Cotações, RH, Opções, Eventos.", F_TX),
