@@ -110,17 +110,19 @@
     /* ================= DISTRIBUIÇÃO ================= */
     { id: 'dist-saldo', grupo: 'Distribuição', titulo: 'Saldo dos itens distribuíveis', desc: 'Para cada item de materiais, uniformes, serviços e divulgação: total, quanto saiu e o saldo.', perm: 'est',
       filtros: [{ id: 'grupo', rotulo: 'Grupo', opcoes: function () { return [['', 'Todos'], ['Materiais', 'Materiais'], ['Uniformes', 'Uniformes'], ['Serviços', 'Serviços'], ['Divulgação', 'Divulgação']]; } },
-                { id: 'sit', rotulo: 'Situação', opcoes: function () { return [['', 'Todas'], ['saldo', 'Com saldo'], ['zerado', 'Saldo zerado'], ['sem', 'Sem nenhuma saída']]; } }, F_Q],
+                { id: 'sit', rotulo: 'Situação', opcoes: function () { return [['', 'Todas'], ['saldo', 'Com saldo'], ['zerado', 'Saldo zerado'], ['sem', 'Sem nenhuma saída'], ['excedido', 'Excedido (conferir)']]; } }, F_Q],
       build: function (p, f) {
         var s = saidas(p), rows = [];
         distribuiveis(p).forEach(function (i) {
           var d = soma(s.filter(function (x) { return x.item.n === i.n; }), function (x) { return x.qtd; }), sl = i.total_un - d;
           if (f.grupo && grupoItem(i) !== f.grupo) return;
-          if (f.sit === 'saldo' && sl <= 0) return; if (f.sit === 'zerado' && sl !== 0) return; if (f.sit === 'sem' && d !== 0) return;
-          rows.push([i.n, grupoItem(i), i.item, i.total_un, d, sl, pct(d, i.total_un)]);
+          var sit = sl < 0 ? 'Excedido' : d === 0 ? 'Sem saída' : sl === 0 ? 'Zerado' : 'Parcial';
+          if (f.sit === 'saldo' && sl <= 0) return; if (f.sit === 'zerado' && sl !== 0) return; if (f.sit === 'sem' && d !== 0) return; if (f.sit === 'excedido' && sl >= 0) return;
+          rows.push([i.n, grupoItem(i), i.item, i.total_un, d, sl, pct(d, i.total_un), sit]);
         });
-        return { cols: [C('Nº', 'int', .6), C('Grupo', 'texto', 1.1), C('Item', 'texto', 3), C('Total', 'int', .9), C('Distribuído', 'int', 1.1), C('Saldo', 'int', .9), C('% distrib.', 'pct', 1)],
-          rows: rows, tot: ['', '', 'Total de unidades', soma(rows, function (r) { return r[3]; }), soma(rows, function (r) { return r[4]; }), soma(rows, function (r) { return r[5]; }), pct(soma(rows, function (r) { return r[4]; }), soma(rows, function (r) { return r[3]; })) ] };
+        return { cols: [C('Nº', 'int', .6), C('Grupo', 'texto', 1.1), C('Item', 'texto', 3), C('Total', 'int', .9), C('Distribuído', 'int', 1.1), C('Saldo', 'int', .9), C('% distrib.', 'pct', 1), C('Situação', 'texto', 1)],
+          rows: rows, tot: ['', '', 'Total de unidades', soma(rows, function (r) { return r[3]; }), soma(rows, function (r) { return r[4]; }), soma(rows, function (r) { return r[5]; }), pct(soma(rows, function (r) { return r[4]; }), soma(rows, function (r) { return r[3]; })), ''],
+          aviso: rows.some(function (r) { return r[7] === 'Excedido'; }) ? 'Há itens com mais unidades distribuídas do que o total. O sistema real impede isso; confira os dados.' : '' };
       } },
     { id: 'dist-destino', grupo: 'Distribuição', titulo: 'Distribuição por destino', desc: 'O que cada cidade, núcleo e turma recebeu, item por item.', perm: 'est',
       filtros: [{ id: 'cidade', rotulo: 'Cidade', opcoes: function (p) { return OPC_TODOS.concat(unicos(p.nucleos.map(function (n) { return n[1]; })).map(function (c) { return [c, c]; })); } },

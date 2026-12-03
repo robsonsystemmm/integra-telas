@@ -120,7 +120,7 @@ function compute(){
   const erros=[],alertas=[],oks=[];
   const E=(c,t,d)=>(c?oks:erros).push({t,d});
   E(!!(D.textos.objetivo_geral||'').trim()&&!!(D.textos.objetivos_especificos||'').trim(),'Objetivo geral e objetivos específicos preenchidos',(D.textos.objetivo_geral||'').trim()&&(D.textos.objetivos_especificos||'').trim()?'Textos lidos do PDF':'Falta o objetivo geral ou os objetivos específicos: preencha na aba Projeto');
-  E(true,'Os dois arquivos são da mesma proposta e do mesmo proponente','Proposta '+P.numero+' · CNPJ '+P.proponente.cnpj);
+  E(/^\d{1,9}\/\d{4}$/.test((P.numero||'').trim())&&cnpjOk(P.proponente.cnpj),'Proposta e proponente válidos (os dois arquivos conferidos na leitura)',(/^\d{1,9}\/\d{4}$/.test((P.numero||'').trim())?'Proposta '+P.numero:'Número da proposta vazio ou fora do padrão 000000/0000')+' · '+(cnpjOk(P.proponente.cnpj)?'CNPJ '+P.proponente.cnpj:'CNPJ do proponente inválido'));
   E(somaItens===P.repasse,'Soma dos itens da planilha = valor de repasse',N(I.length)+' itens somam '+R(somaItens)+' · repasse '+R(P.repasse)+' · diferença '+R(P.repasse-somaItens));
   E(P.repasse===P.gnd3+P.gnd4,'Repasse = GND3 + GND4','GND3 '+R(P.gnd3)+' + GND4 '+R(P.gnd4));
   E(P.gnd3_marcado===(P.gnd3>0)&&P.gnd4_marcado===(P.gnd4>0),'GND marcado confere com o valor','GND3 marcado, GND4 desmarcado');

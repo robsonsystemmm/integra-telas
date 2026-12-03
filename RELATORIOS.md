@@ -32,7 +32,7 @@ Tela de referência: `telas/relatorios.html` (Central de relatórios). Todo rela
 ### Distribuição de itens (permissão: Projetos > Estruturação)
 | Relatório | Colunas principais | Filtros | Fonte |
 |---|---|---|---|
-| Saldo dos itens distribuíveis | Item, grupo, total, distribuído, saldo, % | grupo, situação (com saldo, zerado, sem saída), busca | orcamento_itens, distribuicoes |
+| Saldo dos itens distribuíveis | Item, grupo, total, distribuído, saldo, %, situação (sem saída, parcial, zerado, excedido) | grupo, situação (com saldo, zerado, sem saída, excedido), busca | orcamento_itens, distribuicoes |
 | Distribuição por destino | Cidade, núcleo, turma, modalidade, item, qtd. | cidade, grupo, busca | distribuicoes |
 | Resumo por núcleo | Núcleo, localidade, itens diferentes, unidades | projeto | distribuicoes |
 | Histórico de saídas | Data, item, destino, qtd., observação | projeto | distribuicoes |

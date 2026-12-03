@@ -25,6 +25,7 @@
 .imp .expo{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:639px){.imp .expo{width:100%}.imp .expo .btn{flex:1 1 140px}}
 .imp .blocked{margin:0 0 16px;padding:16px 20px;border:1px solid var(--color-error);border-radius:var(--radius-card);background:var(--color-error-soft);color:var(--color-error)}
+.imp .aviso{margin:12px 0 0;padding:10px 12px;border:1px solid var(--color-warning);border-radius:8px;background:var(--color-warning-soft);color:var(--color-warning-text)}
 .imp #gtabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--color-border);margin:0 0 8px}
 .imp #gtabs button{min-height:44px;padding:0 14px;font:inherit;font-weight:600;color:var(--color-text-muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer}
 .imp #gtabs button[aria-selected=true]{color:var(--color-primary);border-bottom-color:var(--color-primary)}
@@ -117,6 +118,7 @@
 <div class="fl" id="filtros"></div>
 <div class="scroll"><table id="tab"><caption class="sr" id="cap"></caption><thead id="th"></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
 <p id="vazio" class="meta" hidden></p>
+<p id="aviso" class="aviso" role="alert" hidden></p>
 </div></div>
 <div id="vazioProj" class="meta" hidden>Escolha um projeto para ver os relatórios dele.</div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
@@ -167,16 +169,16 @@ function rFiltros(){
 }
 function montar(){
   const r=RL.porId(st.rel);if(!r)return null;
-  let cols=null,rows=[],tot=null,vazio=r.vazio||'Nenhum dado para os filtros escolhidos.';const L=projetos();
+  let cols=null,rows=[],tot=null,aviso='',vazio=r.vazio||'Nenhum dado para os filtros escolhidos.';const L=projetos();
   const f=Object.assign({},st.f);const q=RL.chave(f.q||'');
   L.forEach(p=>{
     const b=r.build(p,f);
     let rr=b.rows;if(q)rr=rr.filter(x=>RL.chave(x.join(' ')).includes(q));
     if(L.length>1){cols=cols||[{t:'Projeto',tipo:'texto',larg:1.2}].concat(b.cols);rr=rr.map(x=>[p.proposta.numero].concat(x))}else cols=b.cols;
-    rows=rows.concat(rr);if(b.tot)tot=b.tot&&(L.length>1?['',].concat(b.tot):b.tot);
+    rows=rows.concat(rr);if(b.aviso)aviso=b.aviso;if(b.tot)tot=b.tot&&(L.length>1?['',].concat(b.tot):b.tot);
   });
   if(q&&tot)tot=null;
-  return{r,cols,rows,tot,vazio};
+  return{r,cols,rows,tot,vazio,aviso};
 }
 function filtrosTxt(){
   const r=RL.porId(st.rel),p=projetos()[0],o=[];
@@ -196,6 +198,7 @@ function render(){
   $('tb').innerHTML=m.rows.map(r=>'<tr>'+r.map((v,i)=>{const c=m.cols[i];return '<td'+(NUM(c.tipo)?' class="num"':'')+'>'+H(cel(c.tipo,v))+'</td>'}).join('')+'</tr>').join('');
   $('tf').innerHTML=m.tot&&m.rows.length?'<tr>'+m.tot.map((v,i)=>{const c=m.cols[i];return '<td'+(NUM(c.tipo)?' class="num"':'')+'><b>'+H(cel(c.tipo,v))+'</b></td>'}).join('')+'</tr>':'';
   $('vazio').hidden=m.rows.length>0;$('vazio').textContent=m.vazio;
+  $('aviso').hidden=!m.aviso;$('aviso').textContent=m.aviso||'';
   $('permInfo').textContent='Perfil '+st.perfil+': vê '+visiveis().length+' de '+RL.lista.length+' relatórios'+(perm().exportar?' e pode exportar.':' e não pode exportar.');
 }
 function exportar(fmt){
