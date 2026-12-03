@@ -6,7 +6,7 @@ Tela de referência: `telas/relatorios.html` (Central de relatórios). Todo rela
 
 | Item | Regra |
 |---|---|
-| Escolha | Grupo (Projetos, Distribuição, Financeiro, RH) → relatório → filtros |
+| Escolha | **1º o projeto** (lista ou digitação com autocompletar, como na Distribuição de itens); só depois grupo (Projetos, Distribuição, Financeiro, RH) → relatório → filtros. Sem projeto escolhido, nenhum relatório aparece |
 | Dados | Vêm do projeto importado e das tabelas do sistema; só o que a pessoa pode ver (Meus projetos ou Todos os projetos) |
 | Tela | Tabela com linha de total quando faz sentido; mensagem clara quando não há dados |
 | PDF | Cabeçalho INTEGRA, título, descrição, filtros usados, quem emitiu e quando, paginação, rodapé "uso restrito" |
@@ -14,7 +14,7 @@ Tela de referência: `telas/relatorios.html` (Central de relatórios). Todo rela
 | Permissão | Ver o relatório = permissão Visualizar do módulo. Exportar = nova ação **Exportar** da matriz (adicionada sob este pedido); perfil sem Exportar vê, mas o botão fica desabilitado |
 | Auditoria | Cada exportação grava quem, quando, relatório, filtros e número de linhas (retenção de 5 anos) |
 | LGPD | Beneficiários aparecem só como números (inclui menores de idade); nenhum relatório traz nome de beneficiário |
-| Mais de um projeto | Com mais de um projeto visível, aparece "Todos os projetos" e uma coluna Projeto |
+| Projeto | Todo relatório é do projeto escolhido no passo 1; o nome e o número do projeto saem no cabeçalho do PDF e do Excel. O projeto escolhido é lembrado (e vai na URL) |
 | Acessibilidade | Tabela com legenda e cabeçalhos, navegação por teclado, alvos de 44 px |
 
 ## 2. Catálogo (20 relatórios feitos na tela)
@@ -61,7 +61,7 @@ Dependem de dados que o sistema só terá depois da importação (execução rea
 
 | Grupo | Relatório | O que mostra | Depende de |
 |---|---|---|---|
-| Projetos | Carteira de projetos | Todos os projetos: valor, vigência, núcleos, vagas, situação | mais de um projeto importado |
+| Projetos | Carteira de projetos | Todos os projetos juntos: valor, vigência, núcleos, vagas, situação (único relatório fora da regra "um projeto por vez") | mais de um projeto importado |
 | Projetos | Vigência e prazos | Projetos por data de término e fase (estruturação, execução) | datas reais de início |
 | Projetos | Equipe do projeto | Responsável e equipe de cada projeto | tela Equipe do projeto (já existe) |
 | Projetos | Atendimento realizado × previsto | Frequência e beneficiários ativos por turma | módulo Execução |

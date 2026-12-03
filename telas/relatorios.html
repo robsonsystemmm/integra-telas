@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../tokens.css?v=20261114e">
 <link rel="stylesheet" href="../components.css?v=20261114e">
 <link rel="stylesheet" href="../admin.css?v=20261114e">
-<link rel="stylesheet" href="../importacao.css?v=20261203a">
+<link rel="stylesheet" href="../importacao.css?v=20261203b">
 
 
 <style>
@@ -31,6 +31,10 @@
 .imp #tab tfoot td{background:var(--color-primary-soft)}
 .imp #tab .num{text-align:right;white-space:nowrap}
 [hidden]{display:none!important}
+.imp .passo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.0625rem;margin:16px 0 8px}
+.imp .passo .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--color-primary);color:#fff;font-size:14px}
+.imp .passo .meta{font-weight:400}
+.imp #pbox .passo{margin-top:0}
 </style>
 </head>
 <body>
@@ -97,10 +101,12 @@
 <div class="imp">
 <div class="imp-demo" role="note"><b>Tela de referência.</b> Os relatórios usam os dados reais da proposta 028029/2026. As saídas de itens vêm da tela Distribuição de itens (guardadas só neste navegador). No sistema real, o servidor monta cada relatório só com os projetos que a pessoa pode ver, confere a permissão Exportar e registra a exportação na auditoria.</div>
 <div class="page-head"><div><h1>Relatórios</h1><p>Escolha o relatório, filtre e exporte em PDF ou Excel. O arquivo traz exatamente os dados da tabela, com os filtros aplicados.</p></div></div>
-<div class="box"><div class="fl">
-<div><label for="perfil">Ver como (demonstração)</label><select id="perfil" class="ed"></select></div>
-<div id="wp"><label for="proj">Projeto</label><select id="proj" class="ed"></select></div>
-</div><p class="meta" id="permInfo"></p></div>
+<div class="box"><div class="fl"><div><label for="perfil">Ver como (demonstração)</label><select id="perfil" class="ed"></select></div></div><p class="meta" id="permInfo"></p></div>
+<div class="box" id="pbox"><h2 class="passo"><span class="n">1</span> Escolha o projeto</h2>
+<div class="cbx"><label for="sp">Projeto</label><div class="cbx-w"><input id="sp" class="ed" type="text" role="combobox" aria-expanded="false" aria-controls="sp-list" aria-autocomplete="list" aria-haspopup="listbox" autocomplete="off" spellcheck="false" placeholder="Digite o número, o nome ou o proponente"><button type="button" class="btn auto" id="sp-btn" aria-label="Mostrar todos os projetos" aria-expanded="false" aria-controls="sp-list" tabindex="-1">▾</button></div><ul id="sp-list" role="listbox" aria-label="Projetos" hidden></ul></div>
+<p class="meta" id="sp-info"></p></div>
+<div id="etapa2" hidden>
+<h2 class="passo"><span class="n">2</span> Escolha o relatório <span class="meta" id="doProj"></span></h2>
 <div role="tablist" aria-label="Grupos de relatórios" id="gtabs"></div>
 <p class="meta" id="gdesc"></p>
 <div id="cards" class="rcards" role="radiogroup" aria-label="Relatórios do grupo"></div>
@@ -111,7 +117,8 @@
 <div class="fl" id="filtros"></div>
 <div class="scroll"><table id="tab"><caption class="sr" id="cap"></caption><thead id="th"></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
 <p id="vazio" class="meta" hidden></p>
-</div>
+</div></div>
+<div id="vazioProj" class="meta" hidden>Escolha um projeto para ver os relatórios dele.</div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <div class="blocked" id="semAcesso" hidden role="alert"><b>Acesso não permitido</b><p>Este perfil não vê nenhum relatório.</p></div>
 </div>
@@ -130,15 +137,13 @@ const nfI=new Intl.NumberFormat('pt-BR'),nfM=new Intl.NumberFormat('pt-BR',{styl
 const cel=(t,v)=>v==null||v===''?'':t==='int'?nfI.format(v):t==='moeda'?nfM.format(v):t==='pct'?(Math.round(v*1000)/10).toString().replace('.',',')+'%':String(v);
 const NUM=t=>t==='int'||t==='moeda'||t==='pct';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-const st={grupo:'Projetos',rel:null,f:{},proj:PJ[0].id,perfil:'Administrador do Sistema',res:null};
+const st={grupo:'Projetos',rel:null,f:{},proj:null,perfil:'Administrador do Sistema',res:null};
 const qs=new URL(location.href).searchParams;
 if(RL.perfis[qs.get('perfil')])st.perfil=qs.get('perfil');
 $('perfil').innerHTML=Object.keys(RL.perfis).map(p=>'<option>'+H(p)+'</option>').join('');$('perfil').value=st.perfil;
-$('proj').innerHTML=(PJ.length>1?'<option value="*">Todos os projetos</option>':'')+PJ.map(p=>'<option value="'+H(p.id)+'">'+H(p.proposta.numero+' · '+p.proposta.nome)+'</option>').join('');
-$('wp').hidden=false;
 const perm=()=>RL.perfis[st.perfil];
 const visiveis=()=>RL.lista.filter(r=>perm().ver.includes(r.perm));
-function projetos(){return st.proj==='*'?PJ:PJ.filter(p=>p.id===st.proj)}
+function projetos(){return PJ.filter(p=>p.id===st.proj)}
 function gruposVis(){return RL.grupos.filter(g=>visiveis().some(r=>r.grupo===g.id))}
 function rTabs(){
   const gs=gruposVis();$('semAcesso').hidden=gs.length>0;
@@ -175,7 +180,7 @@ function montar(){
 }
 function filtrosTxt(){
   const r=RL.porId(st.rel),p=projetos()[0],o=[];
-  o.push(['Projeto',st.proj==='*'?'Todos':p.proposta.numero+' · '+p.proposta.nome]);
+  o.push(['Projeto',p.proposta.numero+' · '+p.proposta.nome]);
   (r.filtros||[]).forEach(f=>{if(f.tipo==='busca'){if(st.f.q)o.push(['Busca',st.f.q])}else{const x=f.opcoes(p).find(y=>y[0]===(st.f[f.id]||''));if(x)o.push([f.rotulo,x[1]])}});
   return o;
 }
@@ -199,7 +204,46 @@ function exportar(fmt){
   try{X.registrar&&X.registrar({relatorio:m.r.titulo,formato:fmt,linhas:m.rows.length,filtros:filtrosTxt()})}catch(e){}
   say('Arquivo '+nome+' gerado com '+m.rows.length+' linhas.');
 }
-function tudo(){rTabs();rCards();rFiltros();render()}
+function tudo(){const ok=!!cur();$('etapa2').hidden=!ok;$('vazioProj').hidden=ok;
+  if(!ok)return;$('doProj').textContent='do projeto '+cur().proposta.numero+' · '+cur().proposta.nome;rTabs();rCards();rFiltros();render()}
+const norm=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const plabel=p=>p.proposta.numero+' · '+p.proposta.nome+' · '+p.proposta.proponente.nome;
+const cb={open:false,idx:-1,list:[],typing:false};
+const cur=()=>PJ.find(p=>p.id===st.proj);
+function cbSync(){if(!cb.typing)$('sp').value=cur()?plabel(cur()):'';
+  $('sp-info').textContent=PJ.length+(PJ.length===1?' projeto disponível':' projetos disponíveis')+' para este perfil. Escolha na lista (botão ▾) ou digite para filtrar.'}
+function cbList(){const q=cb.typing?norm($('sp').value).split(/\s+/).filter(Boolean):[];cb.list=PJ.filter(p=>{const h=norm(plabel(p));return q.every(t=>h.includes(t))})}
+function cbDraw(){const ul=$('sp-list');
+  ul.innerHTML=cb.list.length?cb.list.map((p,i)=>'<li role="option" id="sp-o'+i+'" data-id="'+H(p.id)+'" aria-selected="'+(p.id===st.proj)+'" class="'+(i===cb.idx?'act':'')+'"><b>'+H(p.proposta.numero)+'</b> · '+H(p.proposta.nome)+'<br><span class="tag">'+H(p.proposta.proponente.nome)+'</span></li>').join(''):'<li class="vazio" role="option" aria-disabled="true">Nenhum projeto encontrado</li>';
+  ul.hidden=!cb.open;$('sp').setAttribute('aria-expanded',cb.open);$('sp-btn').setAttribute('aria-expanded',cb.open);
+  if(cb.open&&cb.idx>=0){$('sp').setAttribute('aria-activedescendant','sp-o'+cb.idx);const o=$('sp-o'+cb.idx);if(o&&o.scrollIntoView)o.scrollIntoView({block:'nearest'})}else $('sp').removeAttribute('aria-activedescendant');
+  if(cb.open)say(cb.list.length?cb.list.length+(cb.list.length===1?' projeto encontrado':' projetos encontrados'):'Nenhum projeto encontrado')}
+function cbOpen(all){cb.open=true;if(all)cb.typing=false;cbList();cb.idx=cb.typing?(cb.list.length?0:-1):Math.max(0,cb.list.findIndex(p=>p.id===st.proj));cbDraw()}
+function cbClose(){cb.open=false;cb.typing=false;cb.idx=-1;cbDraw();cbSync()}
+function cbPick(id){cb.open=false;cb.typing=false;cb.idx=-1;cbDraw();escolher(id)}
+$('sp').addEventListener('input',()=>{cb.typing=true;cbOpen(false)});
+$('sp').addEventListener('focus',()=>{$('sp').select()});
+$('sp').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();if(!cb.open)cbOpen(true);else{cb.idx=Math.min(cb.list.length-1,cb.idx+1);cbDraw()}}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(cb.open){cb.idx=Math.max(0,cb.idx-1);cbDraw()}}
+  else if(e.key==='Home'&&cb.open){e.preventDefault();cb.idx=0;cbDraw()}
+  else if(e.key==='End'&&cb.open){e.preventDefault();cb.idx=cb.list.length-1;cbDraw()}
+  else if(e.key==='Enter'){if(cb.open&&cb.idx>=0&&cb.list[cb.idx]){e.preventDefault();cbPick(cb.list[cb.idx].id)}}
+  else if(e.key==='Escape'){if(cb.open){e.preventDefault();cbClose()}}
+  else if(e.key==='Tab'){if(cb.open)cbClose()}});
+$('sp').addEventListener('blur',()=>{setTimeout(()=>{if(cb.open&&document.activeElement!==$('sp')&&document.activeElement!==$('sp-btn'))cbClose()},120)});
+$('sp-btn').addEventListener('mousedown',e=>e.preventDefault());
+$('sp-btn').addEventListener('click',()=>{if(cb.open)cbClose();else{$('sp').focus();cbOpen(true)}});
+$('sp-list').addEventListener('mousedown',e=>e.preventDefault());
+$('sp-list').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(li)cbPick(li.dataset.id)});
+document.addEventListener('click',e=>{if(cb.open&&!e.target.closest('.cbx'))cbClose()});
+function escolher(id){
+  if(id!==st.proj){st.proj=id;st.f={};st.rel=null;ls('integra.relatorios.proj',id);
+    try{const u=new URL(location.href);u.searchParams.set('projeto',id);history.replaceState(null,'',u)}catch(e){}}
+  cbSync();tudo();
+  if(cur())say('Projeto '+cur().proposta.numero+' escolhido. '+visiveis().length+' relatórios disponíveis.');
+}
+
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-g]');if(g){st.grupo=g.dataset.g;st.rel=null;st.f={};tudo();$('g-'+st.grupo).focus();return}
   const c=e.target.closest('[data-r]');if(c){st.rel=c.dataset.r;st.f={};rCards();rFiltros();render();const x=document.querySelector('[data-r="'+st.rel+'"]');if(x)x.focus();say('Relatório '+RL.porId(st.rel).titulo+' aberto.');return}
@@ -212,11 +256,12 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='perfil'){st.perfil=e.target.value;st.f={};tudo();return}
-  if(e.target.id==='proj'){st.proj=e.target.value;render();return}
+  
   if(e.target.id&&e.target.id.startsWith('f-')){st.f[e.target.id.slice(2)]=e.target.value;render();$(e.target.id).focus()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='f-q'){const p=e.target.selectionStart;st.f.q=e.target.value;render();const b=$('f-q');b.focus();b.setSelectionRange(p,p)}});
-(function(){const r=qs.get('rel');const x=r&&RL.porId(r);if(x&&perm().ver.includes(x.perm)){st.grupo=x.grupo;st.rel=x.id}tudo()})();
+(function(){const r=qs.get('rel');const x=r&&RL.porId(r);if(x&&perm().ver.includes(x.perm)){st.grupo=x.grupo;st.rel=x.id}
+  const id=qs.get('projeto')||ls('integra.relatorios.proj');if(id&&PJ.some(p=>p.id===id))st.proj=id;cbSync();tudo()})();
 window.__rel=st;
 })();
 </script>
