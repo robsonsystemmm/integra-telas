@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../tokens.css?v=20261114e">
 <link rel="stylesheet" href="../components.css?v=20261114e">
 <link rel="stylesheet" href="../admin.css?v=20261114e">
-<link rel="stylesheet" href="../importacao.css?v=20261202i">
+<link rel="stylesheet" href="../importacao.css?v=20261202j">
 
 </head>
 <body>
@@ -76,13 +76,14 @@
 
 <div class="page-head"><div><h1>Importar projeto</h1><p>Envie a planilha no modelo do INTEGRA ou os dois PDFs da mesma proposta. O sistema separa o conteúdo em Projeto, Financeiro e RH e mostra tudo para conferência antes de gravar.</p></div></div>
 <ol class="steps" aria-label="Etapas"><li aria-current="step"><span>1</span>Enviar</li><li><span>2</span>Conferir</li><li><span>3</span>Confirmar</li></ol>
-<section class="box" aria-labelledby="h-mod"><h2 id="h-mod">Modelos para importação</h2>
-<p class="sub">Use o modelo do INTEGRA para montar o arquivo, ou envie os dois PDFs do Transferegov. Os campos são os mesmos nos dois formatos.</p>
-<div class="mod-list">
-<div class="mod"><div><b>Modelo em branco (Excel)</b><span class="meta">modelo-importacao-projeto.xlsx · 14 abas com listas, validações e a aba Conferência</span></div><a class="btn primary auto" href="../modelos/modelo-importacao-projeto.xlsx" download>Baixar modelo</a></div>
-<div class="mod"><div><b>Modelo preenchido (exemplo)</b><span class="meta">modelo-importacao-projeto-exemplo.xlsx · proposta 028029/2026, para ver como preencher</span></div><a class="btn auto" href="../modelos/modelo-importacao-projeto-exemplo.xlsx" download>Baixar exemplo</a></div>
+<section class="box mods" aria-labelledby="h-mod"><h2 id="h-mod">Modelos</h2>
+<div class="mod-row">
+<a class="btn auto" href="../modelos/modelo-importacao-projeto.xlsx" download><b>Excel em branco</b><span>.xlsx · 14 abas</span></a>
+<a class="btn auto" href="../modelos/modelo-importacao-projeto-exemplo.xlsx" download><b>Excel de exemplo</b><span>proposta 028029/2026</span></a>
+<a class="btn auto" href="../modelos/modelo-aceitacao-pdf.pdf" download><b>Aceitação dos PDFs</b><span>critérios e registro · PDF</span></a>
 </div>
-<details class="mod-det"><summary>O que tem em cada aba do modelo</summary>
+<details class="mod-det"><summary>Ver o que cada modelo contém</summary>
+<h3>Modelo Excel: abas</h3>
 <div class="scroll"><table><thead><tr><th>Aba</th><th>Conteúdo</th><th>Vira, no sistema</th></tr></thead><tbody>
 <tr><td>LEIA-ME</td><td>Passo a passo e regras do padrão</td><td>—</td></tr>
 <tr><td>Proposta</td><td>Número, tipo de parceria, GND, repasse, público, vigência, proponente, elaborador</td><td>Projeto</td></tr>
@@ -93,11 +94,11 @@
 <tr><td>Opções, Eventos</td><td>Caixas marcadas do formulário e eventos</td><td>Projeto</td></tr>
 <tr><td>Conferência</td><td>Fórmulas que repetem as conferências do sistema. Tudo deve estar com OK.</td><td>Ignorada na importação</td></tr>
 <tr><td>Dicionário</td><td>Cada campo: tipo, obrigatório, onde está no PDF e onde vai no banco</td><td>Só consulta</td></tr>
-</tbody></table></div></details></section>
-<section class="box" aria-labelledby="h-ace"><h2 id="h-ace">Modelo de aceitação dos PDFs</h2>
-<p class="sub">Antes de ler qualquer dado, o sistema confere se os PDFs são os do Transferegov. O arquivo abaixo mostra todos os critérios e traz o registro de aceitação para o operador.</p>
-<div class="mod"><div><b>Modelo de aceitação dos PDFs (PDF)</b><span class="meta">modelo-aceitacao-pdf.pdf · critérios do Projeto Técnico Pedagógico e da Planilha de Custos, exemplo da proposta 028029/2026 e registro do operador</span></div><a class="btn primary auto" href="../modelos/modelo-aceitacao-pdf.pdf" download>Baixar modelo de aceitação</a></div>
-<ul class="rules"><li><b>Aceito:</b> todas as verificações passam e segue para a revisão.</li><li><b>Aceito com alertas:</b> segue para a revisão, e o operador decide e corrige.</li><li><b>Recusado:</b> alguma verificação obrigatória falhou. Nada é lido nem gravado.</li></ul></section>
+</tbody></table></div>
+<h3>Aceitação dos PDFs: resultados</h3>
+<ul class="rules"><li><b>Aceito:</b> todas as verificações passam e segue para a revisão.</li><li><b>Aceito com alertas:</b> segue para a revisão; o operador decide e corrige.</li><li><b>Recusado:</b> alguma verificação obrigatória falhou. Nada é lido nem gravado.</li></ul>
+<p class="sub">Antes de ler qualquer dado, o sistema confere se os PDFs são os do Transferegov. O modelo em PDF lista todos os critérios e traz o registro de aceitação do operador.</p>
+</details></section>
 <fieldset class="fmt"><legend>Formato do envio</legend>
 <label class="inl"><input type="radio" name="fmt" value="xlsx" class="edc" checked> Planilha Excel (modelo INTEGRA)</label>
 <label class="inl"><input type="radio" name="fmt" value="pdf" class="edc"> Dois PDFs do Transferegov</label></fieldset>
