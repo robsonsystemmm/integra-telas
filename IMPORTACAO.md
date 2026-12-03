@@ -168,11 +168,13 @@ Depois da importação, cada item desses quatro grupos pode ser distribuído: o 
 - Remover uma saída devolve a quantidade ao saldo.
 - A quantidade distribuível é a "quantidade total" do item: unidades nos materiais, uniformes e divulgação; meses ou diárias nos serviços (ex.: 7 diárias de sonorização, uma por núcleo).
 - Item com saldo zero fica com o botão "Distribuir" desativado.
+- **Total do item nunca abaixo do distribuído.** Depois que há saída registrada, a quantidade total do item (na revisão, na reimportação ou em qualquer edição) não pode ficar menor que a soma já distribuída. O sistema recusa a gravação e mostra quanto já foi distribuído; para reduzir, primeiro remova ou ajuste as saídas. Se um dado chegar com total menor (por exemplo, importação antiga), o item aparece como **Excedido** no relatório de saldo, com aviso, e não é corrigido em silêncio.
 
 **Modelo de dados (novo)**
 - `distribuicoes`: id, projeto_id (o projeto escolhido; redundante com o item, mas facilita a permissão por linha), item_id (orcamento_itens), turma_id (turmas; núcleo e cidade vêm da turma), quantidade (inteiro maior que zero), data, observacao, criado_por, criado_em. Auditoria em toda alteração.
 - A turma passa a existir uma a uma (28 no exemplo: 7 núcleos × 4 turmas), e não só como "4 turmas" numa linha; o importador cria as linhas individuais de `turmas` a partir do cadastro 3.12.
 - Regra no banco: soma de `distribuicoes.quantidade` por item ≤ quantidade total do item (verificada na gravação, dentro da transação).
+- A mesma regra vale na outra direção: ao reduzir `orcamento_itens.quantidade_total`, o banco confere que ela continua ≥ a soma das saídas (gatilho ou verificação na transação de edição).
 - `orcamento_itens.distribuivel` (boolean), verdadeiro para os grupos Materiais, Uniformes, Serviços e Divulgação.
 
 **Permissões (proposta, a confirmar)**: usa a linha Projetos > Estruturação da matriz: Visualizar vê as distribuições, Editar registra e remove saídas. O alcance "Meus projetos" ou "Todos os projetos" vale como nas demais linhas.

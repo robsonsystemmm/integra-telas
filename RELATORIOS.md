@@ -37,6 +37,8 @@ Tela de referência: `telas/relatorios.html` (Central de relatórios). Todo rela
 | Resumo por núcleo | Núcleo, localidade, itens diferentes, unidades | projeto | distribuicoes |
 | Histórico de saídas | Data, item, destino, qtd., observação | projeto | distribuicoes |
 
+Regra: o total de um item não pode ser reduzido abaixo do já distribuído (ver IMPORTACAO.md §12). Quando isso aparece nos dados, o relatório de saldo mostra a situação **Excedido** e um aviso acima da tabela.
+
 ### Financeiro (permissão: Financeiro > Relatórios)
 | Relatório | Colunas principais | Filtros | Fonte |
 |---|---|---|---|
