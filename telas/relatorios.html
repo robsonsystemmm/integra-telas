@@ -130,14 +130,15 @@
 <script src="../exportar.js?v=20261203a"></script>
 <script src="../relatorios-integra-dados.js?v=20261203a"></script>
 <script src="../relatorios-integra.js?v=20261203a"></script>
+<script src="../relatorios-integra-extra.js?v=20261204a"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),X=window.INTEGRA_EXPORT,RL=window.INT_REL,PJ=window.INT_PROJETOS;
 const H=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const say=m=>{$('live').textContent=m};
 const nfI=new Intl.NumberFormat('pt-BR'),nfM=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
-const cel=(t,v)=>v==null||v===''?'':t==='int'?nfI.format(v):t==='moeda'?nfM.format(v):t==='pct'?(Math.round(v*1000)/10).toString().replace('.',',')+'%':String(v);
-const NUM=t=>t==='int'||t==='moeda'||t==='pct';
+const cel=(t,v)=>v==null||v===''?'':typeof v==='string'&&t!=='texto'?v:t==='int'?nfI.format(v):t==='dec'?(Math.round(v*100)/100).toLocaleString('pt-BR',{maximumFractionDigits:2}):t==='moeda'?nfM.format(v):t==='pct'?(Math.round(v*1000)/10).toString().replace('.',',')+'%':String(v);
+const NUM=t=>t==='int'||t==='dec'||t==='moeda'||t==='pct';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const st={grupo:'Projetos',rel:null,f:{},proj:null,perfil:'Administrador do Sistema',res:null};
 const qs=new URL(location.href).searchParams;

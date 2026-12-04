@@ -13,7 +13,7 @@
        linhas: [['Esporte na Comunidade', 800000]],
        totais: ['Total', 800000]            // opcional, mesmo número de colunas
      });
-   Tipos de coluna: texto, int, moeda, pct (fração: 0.64 = 64%), data (Date). */
+   Tipos de coluna: texto, int, dec (até 2 casas), moeda, pct (fração: 0.64 = 64%), data (Date). */
 (function () {
   'use strict';
 
@@ -23,9 +23,12 @@
   function agoraBR(d) { return dataBR(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   var nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
   var nfM = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  var nfD = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   function textoCelula(tipo, v) {
     if (v === null || v === undefined || v === '') return '';
+    if (typeof v === 'string' && tipo !== 'texto') return v; /* rótulo (ex.: "Total") em coluna numérica */
     if (tipo === 'int') return nf0.format(v);
+    if (tipo === 'dec') return nfD.format(v);
     if (tipo === 'moeda') return nfM.format(v).replace(/ /g, ' ');
     if (tipo === 'pct') return (Math.round(v * 1000) / 10).toString().replace('.', ',') + '%';
     if (tipo === 'data') return v instanceof Date ? dataBR(v) : String(v);
@@ -72,10 +75,11 @@
   function colLetra(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
   function serial(d) { return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 86400000); }
   /* estilos: 0 padrão, 1 título, 2 cabeçalho, 3 inteiro, 4 moeda, 5 percentual, 6 data, 7 negrito, 8 inteiro negrito, 9 moeda negrito, 10 apoio, 11 texto com quebra */
-  var ESTILO = { texto: 11, int: 3, moeda: 4, pct: 5, data: 6 }, ESTILO_TOT = { texto: 7, int: 8, moeda: 9, pct: 7, data: 7 };
+  var ESTILO = { texto: 11, int: 3, moeda: 4, pct: 5, data: 6, dec: 12 }, ESTILO_TOT = { texto: 7, int: 8, moeda: 9, pct: 7, data: 7, dec: 13 };
   function celula(ref, tipo, v, est) {
     if (v === null || v === undefined || v === '') return '<c r="' + ref + '" s="' + est + '"/>';
-    if (tipo === 'int' || tipo === 'moeda' || tipo === 'pct') return '<c r="' + ref + '" s="' + est + '"><v>' + Number(v) + '</v></c>';
+    if (typeof v === 'string' && tipo !== 'texto' && tipo !== 'data') tipo = 'texto';
+    if (tipo === 'int' || tipo === 'moeda' || tipo === 'pct' || tipo === 'dec') return '<c r="' + ref + '" s="' + est + '"><v>' + Number(v) + '</v></c>';
     if (tipo === 'data' && v instanceof Date) return '<c r="' + ref + '" s="' + est + '"><v>' + serial(v) + '</v></c>';
     return '<c r="' + ref + '" s="' + est + '" t="inlineStr"><is><t xml:space="preserve">' + xml(v) + '</t></is></c>';
   }
@@ -103,7 +107,7 @@
       '<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF1E3A8A"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF475569"/><name val="Calibri"/></font></fonts>' +
       '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/><bgColor indexed="64"/></patternFill></fill></fills>' +
       '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border></borders>' +
-      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14">' +
       '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
       '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
       '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
@@ -116,6 +120,8 @@
       '<xf numFmtId="164" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>' +
       '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
       '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+      '<xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>' +
+      '<xf numFmtId="4" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>' +
       '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     var nomeAba = String(o.titulo || 'Relatório').replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31);
     return zip([

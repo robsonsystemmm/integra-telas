@@ -17,7 +17,7 @@ Tela de referência: `telas/relatorios.html` (Central de relatórios). Todo rela
 | Projeto | Todo relatório é do projeto escolhido no passo 1; o nome e o número do projeto saem no cabeçalho do PDF e do Excel. O projeto escolhido é lembrado (e vai na URL) |
 | Acessibilidade | Tabela com legenda e cabeçalhos, navegação por teclado, alvos de 44 px |
 
-## 2. Catálogo (20 relatórios feitos na tela)
+## 2. Catálogo (57 relatórios feitos na tela: 20 originais + 37 adicionais)
 
 ### Projetos (permissão: Projetos)
 | Relatório | Colunas principais | Filtros | Fonte |
@@ -57,6 +57,63 @@ Regra: o total de um item não pode ser reduzido abaixo do já distribuído (ver
 | Custo de RH por tipo de cargo | Tipo, pessoas previstas, custo, % | projeto | cargos_rh |
 | Horas semanais previstas da equipe | Cargo, carga, qtd., horas/semana | projeto | cargos_rh |
 
+### Relatórios adicionais (arquivo `relatorios-integra-extra.js`, mesmo padrão e mesmas permissões)
+
+**Projetos (permissão: Projetos)**
+| Relatório | O que mostra |
+|---|---|
+| Indicadores-chave do projeto | Valor, beneficiários, cidades, núcleos, turmas, horas, vigência e custos médios |
+| Resumo por cidade | Núcleos, turmas, vagas, habitantes, IDH e vagas por 10 mil habitantes |
+| Lista de turmas | Cada turma: núcleo, cidade, modalidade, dias, vagas e horas (filtros: núcleo, modalidade) |
+| Turmas por dia da semana | Núcleos, turmas e vagas com aula em cada dia |
+| Vagas por núcleo e modalidade | Quadro cruzado núcleo × modalidade |
+| Vagas por núcleo | Ranking de núcleos por vagas, vagas por turma e % do total |
+| Carga horária por modalidade | Horas por semana e estimativa de horas na execução |
+| Ranking das cidades por IDH | Faixa de desenvolvimento, habitantes e vagas |
+| Vigência e fases | Meses de estruturação e execução |
+| Completude do cadastro | Campos principais preenchidos ou pendentes |
+
+**Distribuição (permissão: Projetos > Estruturação)**
+| Relatório | O que mostra |
+|---|---|
+| Resumo por grupo de itens | Itens, unidades, distribuído, saldo e valor por grupo |
+| Extrato por turma | Folha de cada turma com o que recebeu (filtros: núcleo, grupo) |
+| Turmas que ainda não receberam itens | Turmas sem nenhuma saída |
+| Distribuição por modalidade | Unidades por modalidade e grupo |
+| Valor distribuído por núcleo | Quantidade × valor unitário por núcleo |
+| Saídas por data | Saídas e unidades por dia |
+| Itens com saldo baixo | Saldo restante abaixo de 10%, 25% ou 50% (só itens com saída; excedidos ficam no relatório de saldo) |
+| Equilíbrio entre turmas | Unidades por turma × média do projeto |
+| Itens por núcleo | Quadro cruzado item × núcleo, com total e saldo |
+
+**Financeiro (permissão: Financeiro > Relatórios)**
+| Relatório | O que mostra |
+|---|---|
+| Curva ABC do orçamento | Itens por valor, % acumulado e classe A/B/C |
+| Maiores itens do orçamento | Top 5, 10 ou 20 |
+| Itens sem cotação | Itens com preço de referência |
+| Preço escolhido × média das cotações | Diferença em reais e % |
+| Dispersão das cotações | Menor, maior e amplitude por item |
+| Itens por faixa de valor | Quantidade e valor por faixa |
+| Composição do repasse | Pessoal, encargos, materiais, serviços, eventos e alimentação |
+| Indicadores de custo | Por beneficiário, núcleo, turma, mês, hora de aula e pessoa da equipe |
+| Concentração por fornecedor | Participação e % acumulado, por CNPJ |
+| CNPJ de fornecedores a conferir | Cotações com CNPJ inválido |
+| Memória de cálculo dos itens | Como cada quantidade foi calculada |
+| Eventos e alimentação | Itens com custo por núcleo e por beneficiário |
+
+**RH (permissão: RH)**
+| Relatório | O que mostra |
+|---|---|
+| Custo mensal por cargo | Custo mensal do cargo e por pessoa |
+| Encargos sobre a remuneração | Remuneração, encargos e % |
+| Pessoas-mês por cargo | Quantidade × meses |
+| Beneficiários por profissional | Vagas por professor, monitor e equipe |
+| Tickets da equipe (transporte) | Valor por dia, quantidade e total por função |
+| Peso do pessoal no repasse | Pessoal, tickets e demais despesas |
+
+Observações: horas na execução e custo por hora de aula são **estimativas** (horas por semana × meses × 52 ÷ 12, sem descontar feriados) e o relatório avisa disso. "Turmas por dia" conta a turma em cada dia em que tem aula.
+
 ## 3. Demais possibilidades (levantadas, ainda não desenhadas)
 
 Dependem de dados que o sistema só terá depois da importação (execução real) ou de módulos ainda fora do escopo.
@@ -69,7 +126,6 @@ Dependem de dados que o sistema só terá depois da importação (execução rea
 | Projetos | Atendimento realizado × previsto | Frequência e beneficiários ativos por turma | módulo Execução |
 | Projetos | Metas e indicadores | Metas atingidas por projeto | módulo Execução |
 | Projetos | Prestação de contas | Pendências, documentos e prazos | módulo Prestação de contas |
-| Distribuição | Itens por turma (extrato) | Folha por turma com tudo o que recebeu | já possível; filtro por turma |
 | Distribuição | Projeção de reposição | Itens com saldo baixo | parâmetro de saldo mínimo |
 | Financeiro | Execução orçamentária | Previsto × lançado × saldo por item | módulo Lançamentos |
 | Financeiro | Fluxo mensal | Desembolso por mês | cronograma de desembolso |
