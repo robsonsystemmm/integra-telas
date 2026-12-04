@@ -150,3 +150,9 @@ Dependem de dados que o sistema só terá depois da importação (execução rea
 3. **Limite de linhas** por exportação (sugestão: 50.000) e se exportações grandes rodam em segundo plano.
 4. **Relatório agendado** (envio por e-mail todo mês) fica para uma segunda etapa.
 5. Definir quais dos relatórios da seção 3 entram primeiro, conforme os módulos de Execução e Lançamentos forem sendo construídos.
+
+## 6. Dados de demonstração
+
+- Quatro projetos têm dados completos nos relatórios: o ECOAR (028029/2026, real) e três fictícios (990001, 990002 e 990003/2026). A tela de Distribuição também mostra o EXEMPLO-001.
+- Para simular os relatórios de distribuição, `distribuicao-demo.js` grava saídas de demonstração no navegador na primeira abertura (itens zerados, parciais e sem nenhuma saída; a última turma de cada projeto fica sem receber nada). Se a pessoa zerar ou refizer as saídas, nada é regravado por cima. O botão "Restaurar dados de demonstração" na tela de Distribuição recoloca os dados.
+- No sistema real nada disso existe: as saídas vêm do banco.
